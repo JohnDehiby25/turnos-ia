@@ -1,9 +1,11 @@
+import { CalendarDays, Check, CircleAlert, Clock, Wallet } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
-import type { CreateAppointmentRequest, ServiceResponse } from '../api/types'
+import type { CreateAppointmentRequest, DayScheduleResponse, ServiceResponse } from '../api/types'
 import { bogotaInstant, todayIso } from '../lib/bogota'
 import { messageFor } from '../lib/messages'
+import { formatPrice, serviceVisual } from '../lib/services'
 
 interface FormValues {
   firstName: string
@@ -19,13 +21,26 @@ const inputClass =
   'min-h-12 w-full rounded-xl border border-zinc-300 bg-white px-4 text-lg text-ink outline-none transition-colors focus:border-cobalt focus:ring-4 focus:ring-blue-100 disabled:bg-zinc-100'
 const labelClass = 'text-base font-semibold text-ink'
 
-function validate(values: FormValues): string[] {
+function hhmm(time: string | null): string {
+  return time ? time.slice(0, 5) : ''
+}
+
+function validate(values: FormValues, day: DayScheduleResponse | null): string[] {
   const problems: string[] = []
   if (!values.firstName.trim()) problems.push('Escribe el nombre de la clienta.')
   if (!values.lastName.trim()) problems.push('Escribe el apellido de la clienta.')
   if (!values.serviceTypeId) problems.push('Elige un servicio.')
   if (!values.date) problems.push('Elige la fecha.')
   if (!values.time) problems.push('Elige la hora de inicio.')
+  if (day && values.time) {
+    if (!day.open) {
+      problems.push('El salón no abre ese día. Elige otra fecha.')
+    } else if (values.time < hhmm(day.openTime)) {
+      problems.push(`Ese día abrimos a las ${hhmm(day.openTime)}. Elige una hora igual o posterior.`)
+    } else if (values.time >= hhmm(day.closeTime)) {
+      problems.push(`Ese día cerramos a las ${hhmm(day.closeTime)}. Elige una hora más temprana.`)
+    }
+  }
   const price = Number(values.price)
   if (values.price === '' || !Number.isInteger(price) || price < 0) {
     problems.push('Escribe el precio de la cita en pesos.')
@@ -37,11 +52,20 @@ function priceText(service: ServiceResponse): string {
   return service.price === null ? '' : String(service.price)
 }
 
+function scheduleText(day: DayScheduleResponse | null): string {
+  if (!day) return ''
+  if (!day.open) return 'Ese día el salón no abre. Elige otra fecha.'
+  const lunch =
+    day.lunchStart && day.lunchEnd ? ` Almuerzo de ${hhmm(day.lunchStart)} a ${hhmm(day.lunchEnd)}.` : ''
+  return `Ese día abrimos de ${hhmm(day.openTime)} a ${hhmm(day.closeTime)}.${lunch}`
+}
+
 export function NewAppointmentPage() {
   const navigate = useNavigate()
   const alertRef = useRef<HTMLDivElement>(null)
   const [services, setServices] = useState<ServiceResponse[] | null>(null)
   const [servicesFailed, setServicesFailed] = useState(false)
+  const [day, setDay] = useState<DayScheduleResponse | null>(null)
   const [values, setValues] = useState<FormValues>({
     firstName: '',
     lastName: '',
@@ -72,6 +96,21 @@ export function NewAppointmentPage() {
     }
   }, [])
 
+  useEffect(() => {
+    let active = true
+    api
+      .getDaySchedule(values.date)
+      .then((schedule) => {
+        if (active) setDay(schedule)
+      })
+      .catch(() => {
+        if (active) setDay(null)
+      })
+    return () => {
+      active = false
+    }
+  }, [values.date])
+
   function update<K extends keyof FormValues>(key: K, value: FormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }))
   }
@@ -88,7 +127,7 @@ export function NewAppointmentPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const found = validate(values)
+    const found = validate(values, day)
     if (found.length > 0) {
       showProblems(found)
       return
@@ -145,9 +184,63 @@ export function NewAppointmentPage() {
           )}
 
           {services !== null && (
-            <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-7">
+            <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-8">
+              <fieldset className="flex flex-col gap-3">
+                <legend className="mb-1 text-lg font-semibold text-ink">¿Qué servicio es?</legend>
+                <div role="radiogroup" aria-label="Servicio" className="grid gap-3 sm:grid-cols-3">
+                  {services.map((service) => {
+                    const visual = serviceVisual(service.name)
+                    const Icon = visual.icon
+                    const checked = values.serviceTypeId === String(service.id)
+                    return (
+                      <label
+                        key={service.id}
+                        className={`group flex cursor-pointer flex-col overflow-hidden rounded-2xl border-2 bg-white text-left transition-all hover:-translate-y-0.5 hover:shadow-md has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-cobalt motion-reduce:transform-none ${
+                          checked ? 'border-cobalt shadow-md shadow-blue-600/15' : 'border-zinc-200'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="serviceTypeId"
+                          value={service.id}
+                          checked={checked}
+                          onChange={() => chooseService(String(service.id))}
+                          className="sr-only"
+                        />
+                        {visual.image ? (
+                          <img src={visual.image} alt="" className="aspect-[4/3] w-full bg-mist object-cover" />
+                        ) : (
+                          <span className="grid aspect-[4/3] w-full place-items-center bg-mist text-cobalt" aria-hidden="true">
+                            <Icon size={40} />
+                          </span>
+                        )}
+                        <span className="flex flex-1 flex-col gap-1 p-4">
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="text-lg font-semibold text-ink">{service.name}</span>
+                            <span
+                              aria-hidden="true"
+                              className={`grid size-6 place-items-center rounded-full border-2 ${
+                                checked ? 'border-cobalt bg-cobalt text-white' : 'border-zinc-300 text-transparent'
+                              }`}
+                            >
+                              <Check size={14} strokeWidth={3} />
+                            </span>
+                          </span>
+                          <span className="flex items-center gap-1.5 text-base text-zinc-600">
+                            <Clock size={16} aria-hidden="true" />
+                            {service.durationMin} min
+                          </span>
+                          <span className="text-base font-medium text-ink">{formatPrice(service.price)}</span>
+                        </span>
+                      </label>
+                    )
+                  })}
+                </div>
+                {services.length === 0 && <p className="text-base text-zinc-600">No hay servicios activos.</p>}
+              </fieldset>
+
               <fieldset className="grid gap-5 sm:grid-cols-2">
-                <legend className="mb-3 text-lg font-semibold text-zinc-600">Clienta</legend>
+                <legend className="mb-1 text-lg font-semibold text-ink">¿Cuándo y para quién?</legend>
                 <div className="flex flex-col gap-2">
                   <label htmlFor="firstName" className={labelClass}>
                     Nombre
@@ -186,30 +279,9 @@ export function NewAppointmentPage() {
                     className={inputClass}
                   />
                 </div>
-              </fieldset>
-
-              <fieldset className="grid gap-5 sm:grid-cols-2">
-                <legend className="mb-3 text-lg font-semibold text-zinc-600">Cita</legend>
-                <div className="flex flex-col gap-2 sm:col-span-2">
-                  <label htmlFor="serviceTypeId" className={labelClass}>
-                    Servicio
-                  </label>
-                  <select
-                    id="serviceTypeId"
-                    value={values.serviceTypeId}
-                    onChange={(event) => chooseService(event.target.value)}
-                    className={inputClass}
-                  >
-                    {services.length === 0 && <option value="">No hay servicios activos</option>}
-                    {services.map((service) => (
-                      <option key={service.id} value={service.id}>
-                        {service.name} ({service.durationMin} min)
-                      </option>
-                    ))}
-                  </select>
-                </div>
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="date" className={labelClass}>
+                  <label htmlFor="date" className={`${labelClass} flex items-center gap-2`}>
+                    <CalendarDays size={18} aria-hidden="true" />
                     Fecha
                   </label>
                   <input
@@ -222,20 +294,28 @@ export function NewAppointmentPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="time" className={labelClass}>
+                  <label htmlFor="time" className={`${labelClass} flex items-center gap-2`}>
+                    <Clock size={18} aria-hidden="true" />
                     Hora de inicio
                   </label>
                   <input
                     id="time"
                     type="time"
                     step={900}
+                    min={hhmm(day?.openTime ?? null) || undefined}
+                    max={hhmm(day?.closeTime ?? null) || undefined}
                     value={values.time}
                     onChange={(event) => update('time', event.target.value)}
+                    aria-describedby="schedule-hint"
                     className={inputClass}
                   />
+                  <p id="schedule-hint" className="text-base text-zinc-600">
+                    {scheduleText(day)}
+                  </p>
                 </div>
                 <div className="flex flex-col gap-2 sm:col-span-2">
-                  <label htmlFor="price" className={labelClass}>
+                  <label htmlFor="price" className={`${labelClass} flex items-center gap-2`}>
+                    <Wallet size={18} aria-hidden="true" />
                     Precio (pesos)
                   </label>
                   <input
@@ -262,11 +342,14 @@ export function NewAppointmentPage() {
                   ref={alertRef}
                   role="alert"
                   tabIndex={-1}
-                  className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-base font-medium text-red-900 focus:outline-none"
+                  className="flex gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-base font-medium text-red-900 focus:outline-none"
                 >
-                  {problems.map((problem) => (
-                    <p key={problem}>{problem}</p>
-                  ))}
+                  <CircleAlert size={22} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  <div className="flex flex-col gap-1">
+                    {problems.map((problem) => (
+                      <p key={problem}>{problem}</p>
+                    ))}
+                  </div>
                 </div>
               )}
 

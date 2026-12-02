@@ -1,15 +1,17 @@
+import { CalendarDays, Check, ChevronDown, CircleAlert, Clock, Plus, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { api } from '../api/client'
 import type { AppointmentResponse, AppointmentStatus } from '../api/types'
 import { formatAssigned, formatTime, todayIso, todayLabel } from '../lib/bogota'
 import { messageFor } from '../lib/messages'
+import { serviceVisual } from '../lib/services'
 
-const STATUS: Record<AppointmentStatus, { label: string; icon: string; className: string }> = {
-  SCHEDULED: { label: 'Por atender', icon: '●', className: 'bg-blue-50 text-blue-800 ring-blue-200' },
-  ATTENDED: { label: 'Atendida', icon: '✓', className: 'bg-green-50 text-green-800 ring-green-200' },
-  CANCELLED: { label: 'Cancelada', icon: '✕', className: 'bg-red-50 text-red-800 ring-red-200' },
-  NO_SHOW: { label: 'No asistió', icon: '!', className: 'bg-zinc-100 text-zinc-700 ring-zinc-300' },
+const STATUS: Record<AppointmentStatus, { label: string; icon: LucideIcon; className: string }> = {
+  SCHEDULED: { label: 'Por atender', icon: Clock, className: 'bg-blue-50 text-blue-800 ring-blue-200' },
+  ATTENDED: { label: 'Atendida', icon: Check, className: 'bg-green-50 text-green-800 ring-green-200' },
+  CANCELLED: { label: 'Cancelada', icon: X, className: 'bg-red-50 text-red-800 ring-red-200' },
+  NO_SHOW: { label: 'No asistió', icon: CircleAlert, className: 'bg-zinc-100 text-zinc-700 ring-zinc-300' },
 }
 
 type LoadState =
@@ -19,11 +21,12 @@ type LoadState =
 
 function StatusPill({ status }: { status: AppointmentStatus }) {
   const config = STATUS[status]
+  const Icon = config.icon
   return (
     <span
       className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold ring-1 ring-inset ${config.className}`}
     >
-      <span aria-hidden="true">{config.icon}</span>
+      <Icon size={16} strokeWidth={2.5} aria-hidden="true" />
       {config.label}
     </span>
   )
@@ -72,10 +75,12 @@ function AppointmentItem({ appointment, next, onChanged }: AppointmentItemProps)
       >
         <time
           dateTime={appointment.start}
-          className="w-28 shrink-0 text-lg font-semibold tabular-nums text-ink sm:text-xl"
+          className="w-24 shrink-0 text-lg font-semibold tabular-nums text-ink sm:w-28 sm:text-xl"
         >
           {time}
         </time>
+
+        <ServiceThumb name={appointment.serviceName} />
 
         <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
           <span className="flex max-w-full flex-wrap items-center gap-2">
@@ -90,12 +95,11 @@ function AppointmentItem({ appointment, next, onChanged }: AppointmentItemProps)
           <StatusPill status={appointment.status} />
         </span>
 
-        <span
+        <ChevronDown
+          size={22}
           aria-hidden="true"
-          className={`shrink-0 text-xl text-zinc-400 transition-transform ${open ? 'rotate-180' : ''}`}
-        >
-          ▾
-        </span>
+          className={`shrink-0 text-zinc-400 transition-transform ${open ? 'rotate-180' : ''}`}
+        />
       </button>
 
       {open && (
@@ -163,11 +167,32 @@ function AppointmentItem({ appointment, next, onChanged }: AppointmentItemProps)
   )
 }
 
-function Stat({ value, label }: { value: number; label: string }) {
+function ServiceThumb({ name }: { name: string }) {
+  const visual = serviceVisual(name)
+  const Icon = visual.icon
+  return visual.image ? (
+    <img
+      src={visual.image}
+      alt=""
+      className="hidden size-14 shrink-0 rounded-xl bg-mist object-cover ring-1 ring-zinc-200 sm:block"
+    />
+  ) : (
+    <span aria-hidden="true" className="hidden size-14 shrink-0 place-items-center rounded-xl bg-mist text-cobalt sm:grid">
+      <Icon size={24} />
+    </span>
+  )
+}
+
+function Stat({ value, label, icon: Icon }: { value: number; label: string; icon: LucideIcon }) {
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white/80 px-5 py-4 shadow-sm backdrop-blur">
-      <p className="text-3xl font-semibold tabular-nums text-ink">{value}</p>
-      <p className="text-base text-zinc-600">{label}</p>
+    <div className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white/80 px-5 py-4 shadow-sm backdrop-blur">
+      <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-cobalt">
+        <Icon size={22} />
+      </span>
+      <div>
+        <p className="text-3xl font-semibold tabular-nums text-ink">{value}</p>
+        <p className="text-base text-zinc-600">{label}</p>
+      </div>
     </div>
   )
 }
@@ -220,10 +245,11 @@ export function TodayPage() {
           <h1 className="mt-1 text-5xl font-semibold tracking-tight text-ink sm:text-6xl">Hoy</h1>
           {state.status === 'ready' && (
             <div className="mt-6 grid max-w-md grid-cols-2 gap-3">
-              <Stat value={state.items.length} label={state.items.length === 1 ? 'cita' : 'citas'} />
+              <Stat value={state.items.length} label={state.items.length === 1 ? 'cita' : 'citas'} icon={CalendarDays} />
               <Stat
                 value={state.items.filter((item) => item.status === 'SCHEDULED').length}
                 label="por atender"
+                icon={Clock}
               />
             </div>
           )}
@@ -283,8 +309,9 @@ export function TodayPage() {
         <div className="mx-auto flex w-full max-w-3xl px-5 py-3">
           <Link
             to="/citas/nueva"
-            className="inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-cobalt text-lg font-semibold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-cobalt-deep"
+            className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-cobalt text-lg font-semibold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-cobalt-deep"
           >
+            <Plus size={22} strokeWidth={2.5} aria-hidden="true" />
             Nueva cita
           </Link>
         </div>

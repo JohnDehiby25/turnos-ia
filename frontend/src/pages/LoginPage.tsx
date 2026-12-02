@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Scissors } from 'lucide-react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { useSession } from '../auth/session'
@@ -39,9 +40,9 @@ export function LoginPage() {
         <div className="mb-8 flex flex-col items-center gap-4 text-center">
           <span
             aria-hidden="true"
-            className="grid size-16 place-items-center rounded-2xl bg-linear-to-br from-cobalt to-cobalt-deep text-3xl font-bold text-white shadow-lg shadow-blue-600/30"
+            className="grid size-16 place-items-center rounded-2xl bg-linear-to-br from-cobalt to-cobalt-deep text-white shadow-lg shadow-blue-600/30"
           >
-            T
+            <Scissors size={30} strokeWidth={2.25} />
           </span>
           <div>
             <h1 className="text-4xl font-semibold tracking-tight text-ink">Turnos IA</h1>

@@ -2,18 +2,27 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from '../api/client'
-import type { ServiceResponse } from '../api/types'
+import type { DayScheduleResponse, ServiceResponse } from '../api/types'
 import { NewAppointmentPage } from './NewAppointmentPage'
 
 vi.mock('../api/client', async () => {
   const actual = await vi.importActual<typeof import('../api/client')>('../api/client')
   return {
     ...actual,
-    api: { listServices: vi.fn(), createAppointment: vi.fn() },
+    api: { listServices: vi.fn(), createAppointment: vi.fn(), getDaySchedule: vi.fn() },
   }
 })
 
-const mechas: ServiceResponse = { id: 1, name: 'Mechas', durationMin: 120, price: 150000 }
+const mechas: ServiceResponse = { id: 1, name: 'Mechas', durationMin: 180, price: 150000 }
+
+const abierto: DayScheduleResponse = {
+  date: '2026-12-03',
+  open: true,
+  openTime: '09:00:00',
+  closeTime: '18:00:00',
+  lunchStart: '13:00:00',
+  lunchEnd: '14:00:00',
+}
 
 function renderForm() {
   return render(
@@ -30,12 +39,14 @@ async function llenarDatos(hora = '10:00') {
   fireEvent.change(await screen.findByLabelText('Nombre'), { target: { value: 'Ana' } })
   fireEvent.change(screen.getByLabelText('Apellido'), { target: { value: 'Pérez' } })
   fireEvent.change(screen.getByLabelText('Hora de inicio'), { target: { value: hora } })
+  await screen.findByText(/^Ese día/)
 }
 
 describe('nueva cita', () => {
   beforeEach(() => {
     vi.mocked(api.listServices).mockResolvedValue([mechas])
     vi.mocked(api.createAppointment).mockResolvedValue({} as never)
+    vi.mocked(api.getDaySchedule).mockResolvedValue(abierto)
   })
 
   afterEach(() => {
@@ -46,8 +57,15 @@ describe('nueva cita', () => {
   it('cargaServicios_preseleccionaPrimeroYPonePrecioDelServicio', async () => {
     renderForm()
 
-    expect(((await screen.findByLabelText('Servicio')) as HTMLSelectElement).value).toBe('1')
+    const servicio = (await screen.findByRole('radio', { name: /Mechas/ })) as HTMLInputElement
+    expect(servicio.checked).toBe(true)
     expect((screen.getByLabelText('Precio (pesos)') as HTMLInputElement).value).toBe('150000')
+  })
+
+  it('horarioDelDia_muestraAperturaYAlmuerzo', async () => {
+    renderForm()
+
+    expect(await screen.findByText(/Ese día abrimos de 09:00 a 18:00\. Almuerzo de 13:00 a 14:00\./)).toBeTruthy()
   })
 
   it('guardar_enviaHoraDeBogotaYPrecioYVuelveAHoy', async () => {
@@ -68,9 +86,30 @@ describe('nueva cita', () => {
     )
   })
 
+  it('horaAntesDeAbrir_avisaLaHoraDeApertura_noLlamaALaApi', async () => {
+    renderForm()
+    await llenarDatos('07:00')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cita' }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Ese día abrimos a las 09:00')
+    expect(api.createAppointment).not.toHaveBeenCalled()
+  })
+
+  it('diaCerrado_avisaQueNoAbre_noLlamaALaApi', async () => {
+    vi.mocked(api.getDaySchedule).mockResolvedValue({ ...abierto, open: false, openTime: null, closeTime: null, lunchStart: null, lunchEnd: null })
+    renderForm()
+    await llenarDatos('10:00')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cita' }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain('El salón no abre ese día')
+    expect(api.createAppointment).not.toHaveBeenCalled()
+  })
+
   it('faltanDatos_noLlamaALaApiYAvisa', async () => {
     renderForm()
-    await screen.findByLabelText('Servicio')
+    await screen.findByRole('radio', { name: /Mechas/ })
 
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cita' }))
 
@@ -92,14 +131,16 @@ describe('nueva cita', () => {
     expect(api.createAppointment).not.toHaveBeenCalled()
   })
 
-  it('horarioOcupado_muestraMensajeYNoSale', async () => {
-    vi.mocked(api.createAppointment).mockRejectedValue(new ApiError(409, 'APPOINTMENT_NOT_AVAILABLE', 'x'))
+  it('horarioOcupado_muestraMensajeDelServidorYNoSale', async () => {
+    vi.mocked(api.createAppointment).mockRejectedValue(
+      new ApiError(409, 'APPOINTMENT_NOT_AVAILABLE', 'Ya hay otra cita en ese horario. Elige otra hora.'),
+    )
     renderForm()
     await llenarDatos()
 
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cita' }))
 
-    expect((await screen.findByRole('alert')).textContent).toContain('Ese horario no está disponible')
+    expect((await screen.findByRole('alert')).textContent).toBe('Ya hay otra cita en ese horario. Elige otra hora.')
     expect(screen.queryByText('Pantalla Hoy')).toBeNull()
   })
 

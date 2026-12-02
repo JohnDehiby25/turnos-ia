@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Ilustración de mechas rubias en cabello oscuro">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dbe7ff"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f2937"/>
+      <stop offset="1" stop-color="#0b0d12"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="320" fill="url(#bg)"/>
+  <path d="M74 300 C52 220 70 120 160 58 C250 120 270 220 246 300 Z" fill="url(#hair)"/>
+  <path d="M120 70 C104 130 110 210 96 292" stroke="#fde68a" stroke-width="12" stroke-linecap="round" fill="none" opacity="0.9"/>
+  <path d="M158 62 C150 130 160 200 146 296" stroke="#fde68a" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.9"/>
+  <path d="M204 72 C214 136 206 210 224 292" stroke="#fde68a" stroke-width="12" stroke-linecap="round" fill="none" opacity="0.9"/>
+  <circle cx="160" cy="142" r="44" fill="#f5d0b5"/>
+  <path d="M116 132 C120 96 200 90 206 132 C186 118 146 116 116 132 Z" fill="#1f2937"/>
+</svg>

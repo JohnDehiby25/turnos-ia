@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Ilustración de tijeras haciendo un detalle en el cabello">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eaf1ff"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="320" fill="url(#bg)"/>
+  <path d="M96 60 C140 70 170 120 176 210 L184 290 L166 292 L150 214 C136 150 110 110 96 60 Z" fill="#1f2937"/>
+  <path d="M96 60 C130 60 160 100 166 150" stroke="#9ca3af" stroke-width="4" fill="none"/>
+  <path d="M200 60 C172 80 170 140 184 210 L198 282 L216 280 L204 210 C198 160 210 110 232 88 C246 74 232 56 200 60 Z" fill="#374151"/>
+  <circle cx="110" cy="72" r="16" fill="none" stroke="#f9fafb" stroke-width="6"/>
+  <circle cx="214" cy="62" r="16" fill="none" stroke="#f9fafb" stroke-width="6"/>
+  <path d="M120 240 C150 226 190 228 220 240 C214 268 180 280 150 276 C132 274 124 262 120 240 Z" fill="#3b2a1e"/>
+  <path d="M136 246 C160 240 186 242 204 248" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.5"/>
+</svg>

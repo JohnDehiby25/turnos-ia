@@ -1,3 +1,4 @@
+import { LogOut, Scissors } from 'lucide-react'
 import { useSession } from '../auth/session'
 
 export function SessionHeader({ username }: { username: string }) {
@@ -9,9 +10,9 @@ export function SessionHeader({ username }: { username: string }) {
         <div className="flex min-w-0 items-center gap-3">
           <span
             aria-hidden="true"
-            className="grid size-10 shrink-0 place-items-center rounded-xl bg-linear-to-br from-cobalt to-cobalt-deep text-lg font-bold text-white shadow-sm"
+            className="grid size-10 shrink-0 place-items-center rounded-xl bg-linear-to-br from-cobalt to-cobalt-deep text-white shadow-sm"
           >
-            T
+            <Scissors size={20} strokeWidth={2.25} />
           </span>
           <div className="min-w-0">
             <p className="text-lg font-semibold tracking-tight text-ink">Turnos IA</p>
@@ -21,8 +22,9 @@ export function SessionHeader({ username }: { username: string }) {
         <button
           type="button"
           onClick={() => void logout()}
-          className="min-h-11 shrink-0 rounded-xl border border-zinc-300 bg-white px-4 text-base font-semibold text-ink transition-colors hover:bg-zinc-100"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-base font-semibold text-ink transition-colors hover:bg-zinc-100"
         >
+          <LogOut size={18} aria-hidden="true" />
           Salir
         </button>
       </div>
