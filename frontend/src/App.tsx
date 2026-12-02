@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthProvider'
 import { RequireSession } from './components/RequireSession'
 import { LoginPage } from './pages/LoginPage'
+import { NewAppointmentPage } from './pages/NewAppointmentPage'
 import { TodayPage } from './pages/TodayPage'
 
 export function AppRoutes() {
@@ -10,6 +11,7 @@ export function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireSession />}>
         <Route path="/" element={<TodayPage />} />
+        <Route path="/citas/nueva" element={<NewAppointmentPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

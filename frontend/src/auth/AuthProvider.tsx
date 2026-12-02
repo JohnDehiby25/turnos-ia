@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api } from '../api/client'
+import { api, setUnauthorizedHandler } from '../api/client'
 import { SessionContext, type SessionState, type SessionValue } from './session'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -14,6 +14,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false
     }
+  }, [])
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => setSession({ status: 'anonymous' }))
+    return () => setUnauthorizedHandler(null)
   }, [])
 
   const login = useCallback(async (username: string, password: string) => {

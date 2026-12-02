@@ -30,6 +30,11 @@ const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 const CSRF_HEADER = 'X-XSRF-TOKEN'
 
 let csrfToken: string | null = null
+let unauthorizedHandler: (() => void) | null = null
+
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler
+}
 
 async function fetchCsrfToken(): Promise<string> {
   const response = await fetch('/api/auth/csrf', { credentials: 'include' })
@@ -59,6 +64,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     response = await send(method, path, body)
   }
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith('/api/auth/')) unauthorizedHandler?.()
     const error = (await response.json().catch(() => null)) as ErrorResponse | null
     throw new ApiError(response.status, error?.code ?? 'UNKNOWN', error?.message ?? response.statusText)
   }

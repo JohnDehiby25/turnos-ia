@@ -13,10 +13,11 @@ describe('api client', () => {
   let fetchMock: ReturnType<typeof vi.fn>
   let api: ClientModule['api']
   let ApiError: ClientModule['ApiError']
+  let setUnauthorizedHandler: ClientModule['setUnauthorizedHandler']
 
   beforeEach(async () => {
     vi.resetModules()
-    ;({ api, ApiError } = await import('./client'))
+    ;({ api, ApiError, setUnauthorizedHandler } = await import('./client'))
     fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
   })
@@ -83,6 +84,28 @@ describe('api client', () => {
 
     expect(error).toBeInstanceOf(ApiError)
     expect(error).toMatchObject({ status: 401, code: 'INVALID_CREDENTIALS', message: 'Usuario o clave incorrectos' })
+  })
+
+  it('listAppointments_respuesta401_avisaSesionCaducada', async () => {
+    const onUnauthorized = vi.fn()
+    setUnauthorizedHandler(onUnauthorized)
+    fetchMock.mockResolvedValueOnce(json({ code: 'UNAUTHENTICATED', message: 'x' }, 401))
+
+    await api.listAppointments({ date: '2026-11-18' }).catch(() => undefined)
+
+    expect(onUnauthorized).toHaveBeenCalledTimes(1)
+  })
+
+  it('login_respuesta401_noAvisaSesionCaducada', async () => {
+    const onUnauthorized = vi.fn()
+    setUnauthorizedHandler(onUnauthorized)
+    fetchMock
+      .mockResolvedValueOnce(json({ token: 'abc' }))
+      .mockResolvedValueOnce(json({ code: 'INVALID_CREDENTIALS', message: 'x' }, 401))
+
+    await api.login('admin', 'mala').catch(() => undefined)
+
+    expect(onUnauthorized).not.toHaveBeenCalled()
   })
 
   it('getDaySchedule_errorSinCuerpoJson_lanzaApiErrorDesconocido', async () => {
