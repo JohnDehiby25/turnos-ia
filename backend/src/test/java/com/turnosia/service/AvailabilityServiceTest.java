@@ -213,6 +213,63 @@ class AvailabilityServiceTest {
 				.isFalse();
 	}
 
+	@Test
+	void explainUnavailable_antesDeAbrir_indicaLaHoraDeApertura() {
+		givenDay(WEDNESDAY, LocalTime.of(9, 0), LocalTime.of(18, 0));
+
+		assertThat(availabilityService.explainUnavailable(at("2026-11-18T07:00-05:00"), at("2026-11-18T10:00-05:00"), null))
+				.hasValueSatisfying(e -> {
+					assertThat(e.getCode()).isEqualTo("APPOINTMENT_OUTSIDE_HOURS");
+					assertThat(e.getMessage()).contains("Abrimos a las 09:00");
+				});
+	}
+
+	@Test
+	void explainUnavailable_terminaDespuesDeCerrar_indicaLaHoraDeCierre() {
+		givenDay(WEDNESDAY, LocalTime.of(9, 0), LocalTime.of(18, 0));
+
+		assertThat(availabilityService.explainUnavailable(at("2026-11-18T16:00-05:00"), at("2026-11-18T19:00-05:00"), null))
+				.hasValueSatisfying(e -> assertThat(e.getMessage()).contains("Cerramos a las 18:00"));
+	}
+
+	@Test
+	void explainUnavailable_cruzaElAlmuerzo_indicaElAlmuerzo() {
+		when(scheduleService.scheduleFor(WEDNESDAY)).thenReturn(
+				new DaySchedule(WEDNESDAY, true, LocalTime.of(9, 0), LocalTime.of(18, 0),
+						LocalTime.of(13, 0), LocalTime.of(14, 0)));
+
+		assertThat(availabilityService.explainUnavailable(at("2026-11-18T12:30-05:00"), at("2026-11-18T13:30-05:00"), null))
+				.hasValueSatisfying(e -> {
+					assertThat(e.getCode()).isEqualTo("APPOINTMENT_LUNCH_BREAK");
+					assertThat(e.getMessage()).contains("de 13:00 a 14:00");
+				});
+	}
+
+	@Test
+	void explainUnavailable_diaCerrado_indicaQueNoAbre() {
+		when(scheduleService.scheduleFor(WEDNESDAY)).thenReturn(DaySchedule.closed(WEDNESDAY));
+
+		assertThat(availabilityService.explainUnavailable(at("2026-11-18T10:00-05:00"), at("2026-11-18T11:00-05:00"), null))
+				.hasValueSatisfying(e -> assertThat(e.getCode()).isEqualTo("APPOINTMENT_DAY_CLOSED"));
+	}
+
+	@Test
+	void explainUnavailable_otraCitaEnEseHorario_indicaConflicto() {
+		givenDay(WEDNESDAY, LocalTime.of(9, 0), LocalTime.of(18, 0));
+		givenAppointments(busy("2026-11-18T10:00-05:00", "2026-11-18T11:00-05:00"));
+
+		assertThat(availabilityService.explainUnavailable(at("2026-11-18T10:30-05:00"), at("2026-11-18T11:30-05:00"), null))
+				.hasValueSatisfying(e -> assertThat(e.getCode()).isEqualTo("APPOINTMENT_NOT_AVAILABLE"));
+	}
+
+	@Test
+	void explainUnavailable_horarioLibre_estaVacio() {
+		givenDay(WEDNESDAY, LocalTime.of(9, 0), LocalTime.of(18, 0));
+
+		assertThat(availabilityService.explainUnavailable(at("2026-11-18T09:00-05:00"), at("2026-11-18T10:00-05:00"), null))
+				.isEmpty();
+	}
+
 	private static Instant at(String offsetDateTime) {
 		return OffsetDateTime.parse(offsetDateTime).toInstant();
 	}

@@ -6,8 +6,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +24,7 @@ public class AvailabilityService {
 
 	private static final ZoneId ZONE = BusinessTime.ZONE;
 	private static final Duration STEP = Duration.ofMinutes(15);
+	private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
 	private final ScheduleService scheduleService;
 	private final AppointmentRepository appointmentRepository;
@@ -68,17 +71,51 @@ public class AvailabilityService {
 	 */
 	@Transactional(readOnly = true)
 	public boolean isAvailable(Instant start, Instant end, Long ignoredAppointmentId) {
+		return explainUnavailable(start, end, ignoredAppointmentId).isEmpty();
+	}
+
+	/** Motivo por el que [start, end) no se puede agendar, o vacío si está libre. Mensajes en español para la dueña. */
+	@Transactional(readOnly = true)
+	public Optional<BusinessRuleException> explainUnavailable(Instant start, Instant end, Long ignoredAppointmentId) {
 		LocalDate day = start.atZone(ZONE).toLocalDate();
 		DaySchedule schedule = scheduleService.scheduleFor(day);
 		if (!schedule.open()) {
-			return false;
+			return Optional.of(new BusinessRuleException("APPOINTMENT_DAY_CLOSED",
+					"El salón no abre ese día. Elige otra fecha."));
 		}
 		Instant open = toInstant(day, schedule.openTime());
 		Instant close = toInstant(day, schedule.closeTime());
-		if (start.isBefore(open) || end.isAfter(close)) {
-			return false;
+		if (start.isBefore(open)) {
+			return Optional.of(new BusinessRuleException("APPOINTMENT_OUTSIDE_HOURS",
+					"Ese turno empieza antes de abrir. Abrimos a las " + hhmm(schedule.openTime()) + "."));
 		}
-		return isFree(start, end, busyPeriods(day, schedule, open, close, ignoredAppointmentId));
+		if (end.isAfter(close)) {
+			return Optional.of(new BusinessRuleException("APPOINTMENT_OUTSIDE_HOURS",
+					"Ese turno termina después de cerrar. Cerramos a las " + hhmm(schedule.closeTime())
+							+ ". Elige una hora más temprana."));
+		}
+		if (schedule.lunchStart() != null && schedule.lunchEnd() != null
+				&& overlaps(start, end, toInstant(day, schedule.lunchStart()), toInstant(day, schedule.lunchEnd()))) {
+			return Optional.of(new BusinessRuleException("APPOINTMENT_LUNCH_BREAK",
+					"Ese turno choca con el almuerzo, de " + hhmm(schedule.lunchStart()) + " a "
+							+ hhmm(schedule.lunchEnd()) + ". Elige otra hora."));
+		}
+		boolean taken = appointmentRepository.findNotCancelledOverlapping(open, close).stream()
+				.filter(appointment -> ignoredAppointmentId == null || !ignoredAppointmentId.equals(appointment.getId()))
+				.anyMatch(appointment -> overlaps(start, end, appointment.getStartAt(), appointment.getEndAt()));
+		if (taken) {
+			return Optional.of(new BusinessRuleException("APPOINTMENT_NOT_AVAILABLE",
+					"Ya hay otra cita en ese horario. Elige otra hora."));
+		}
+		return Optional.empty();
+	}
+
+	private static boolean overlaps(Instant start, Instant end, Instant otherStart, Instant otherEnd) {
+		return start.isBefore(otherEnd) && otherStart.isBefore(end);
+	}
+
+	private static String hhmm(LocalTime time) {
+		return time.format(HH_MM);
 	}
 
 	private List<FreeSlot> freeSlotsOn(LocalDate day, Duration duration) {

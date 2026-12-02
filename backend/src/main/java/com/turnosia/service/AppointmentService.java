@@ -156,7 +156,8 @@ public class AppointmentService {
 
 	private void requireAvailable(Instant start, Instant end, Long ignoredAppointmentId) {
 		if (!availabilityService.isAvailable(start, end, ignoredAppointmentId)) {
-			throw new BusinessRuleException("APPOINTMENT_NOT_AVAILABLE", "Ese horario no está disponible");
+			throw availabilityService.explainUnavailable(start, end, ignoredAppointmentId)
+					.orElseGet(() -> new BusinessRuleException("APPOINTMENT_NOT_AVAILABLE", "Ese horario no está disponible"));
 		}
 	}
 
