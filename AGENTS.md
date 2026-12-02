@@ -36,7 +36,7 @@ Al cerrar sesión (si el desarrollador lo dice): deja en `docs/PROGRESO.md` un p
 ## Stack (no cambiar sin preguntar)
 - Backend: Java 21, Spring Boot 4.1.2, Maven, Spring Web MVC, Spring Data JPA, Validation, Spring Security, Flyway. Spring AI todavía NO está en `pom.xml`.
 - BD: PostgreSQL 16 + pgvector (SQL y vectores en una sola BD).
-- Frontend (planeado): React + TypeScript + Vite + Tailwind, mobile-first, PWA.
+- Frontend (`frontend/`, desde E2-T1): React 19 + TypeScript + Vite 8 + Tailwind 4 + react-router-dom, npm. Mobile-first; PWA planeada.
 - IA: LLM con tool calling + embeddings, proveedor configurable por variables de entorno.
 - Canal: WhatsApp Cloud API (webhook) y chat web. Infra: Docker + compose, GitHub Actions, Railway.
 - App móvil: etapa FINAL; solo se decide el enfoque (Capacitor vs. React Native/Expo) al llegar ahí.
@@ -44,7 +44,7 @@ Al cerrar sesión (si el desarrollador lo dice): deja en `docs/PROGRESO.md` un p
 ## Backend (`backend/`, paquete `com.turnosia`)
 - Paquetes existentes en `src/main/java/com/turnosia/`: `config`, `controller`, `service`, `repository`, `domain`, `dto`. `ai/` e `integration.whatsapp` aún NO existen.
 - Dependencias solo hacia abajo: `controller → service → repository → domain`. Controladores sin lógica de negocio ni repositorios. Las tools de `ai` (cuando exista) llaman a `service`, nunca a `repository`.
-- Esquema controlado por Flyway (`backend/src/main/resources/db/migration/`, V1–V3). `ddl-auto: validate`: Hibernate no crea tablas. Cambio de esquema = migración nueva (V4…). Nunca editar una migración ya aplicada.
+- Esquema controlado por Flyway (`backend/src/main/resources/db/migration/`, V1–V4; la siguiente es V5). `ddl-auto: validate`: Hibernate no crea tablas. Cambio de esquema = migración nueva (V5…). Nunca editar una migración ya aplicada.
 - `open-in-view: false`: relaciones que se usan en DTOs se cargan de forma ansiosa (ver `PROGRESO.md`).
 - La BD rechaza solapes con la restricción `appointment_no_overlap` (EXCLUDE gist, solo citas no `CANCELLED`). Citas contiguas [start, end) sí se permiten. La validación del service NO reemplaza esa restricción.
 - Dinero: `BigDecimal` / `NUMERIC(12,2)`. En `service_type`, `price` NULL = "por confirmar".

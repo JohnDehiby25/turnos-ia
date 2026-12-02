@@ -18,7 +18,7 @@ Mínimo privilegio · validar toda entrada · no confiar en el cliente ni en el 
 - [x] CSRF activo en la API con cookie `XSRF-TOKEN` (el front la envía en la cabecera `X-XSRF-TOKEN`)
 
 ## E2 — Frontend
-- [ ] Token no expuesto en logs; manejo de expiración
+- [x] Token no expuesto en logs (la sesión es cookie `httpOnly`; el front no usa `console`, `localStorage` ni `sessionStorage`); manejo de expiración: un 401 fuera de `/api/auth/*` devuelve a `/login` (`AuthProvider.test.tsx`)
 - [x] React escapa por defecto: prohibido `dangerouslySetInnerHTML` con datos de usuario
 - [x] Rutas protegidas; no mostrar datos sin sesión (`RequireSession`, pruebas en `App.test.tsx`)
 

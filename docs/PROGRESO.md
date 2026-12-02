@@ -4,7 +4,8 @@
 - Etapa: E1 — cerrada (puerta de salida aprobada por el desarrollador)
 - Última tarea publicada: E1-T7, E1-T8 y E1-T9 en commit `b1d72d4` (push a `main`)
 - Etapa: E2 — Panel web. E2-T1 en commit `40012d8`. E2-T2 en commit local (`git log`), sin push (pendiente de OK del desarrollador)
-- Próxima tarea: E2-T3 (pantalla "Hoy" con turnos reales), con plan previo y OK del desarrollador
+- E2-T3 y E2-T4 hechas (pendientes de OK y commit): "Hoy" con turnos reales, nueva cita, marcar atendida y cancelar con confirmación
+- Próxima tarea: E2-T5 (disponibilidad por rango de fechas), con plan previo y OK del desarrollador
 
 ## Punto de control
 E1-T8 y E1-T9 listas en código y pruebas. Suite completa: 158 tests en verde (Docker encendido).
@@ -16,6 +17,12 @@ E1-T8 y E1-T9 listas en código y pruebas. Suite completa: 158 tests en verde (D
 - Pendiente para cerrar E1: (a) demo de API con requests reales (requiere BD arriba y credenciales locales; lo corre el desarrollador); (b) OK del desarrollador para la puerta de salida de E1; (c) commit + push de E1-T7, E1-T8 y E1-T9 con OK explícito. Migración V4 falla si hay citas antiguas sin precio.
 
 ## Decisiones tomadas
+- 2026-12-02 (E2-T4): diseño "libro de agenda" (ver `REQUISITOS.md`): tinta, blanco y azul cobalto como único acento. Gradientes suaves (de mist a blanco) solo para la cabecera y la cita siguiente. Sin tarjetas con sombra ni etiquetas en mayúsculas. Estados: Por atender (azul), Atendida (verde), Cancelada (rojo), No asistió (gris), con texto e ícono. Movimiento reducido si el sistema lo pide.
+- 2026-12-02 (E2-T4): cada cita se abre desde la lista (`aria-expanded`) para ver sus acciones. "Cancelar cita" pide confirmación con foco en "No, volver". Solo citas por atender tienen acciones.
+- 2026-12-02 (E2-T4): la cita nueva va en `/citas/nueva` (ruta protegida). Hora en Bogotá: se envía con desfase `-05:00` (Colombia no tiene horario de verano). El precio viene del servicio y es obligatorio si el servicio no tiene precio fijo.
+- 2026-12-02 (E2-T4): los mensajes de error se traducen por código en `src/lib/messages.ts`; los códigos sin traducción muestran el mensaje del servidor.
+- 2026-12-02 (E2-T3): un 401 en cualquier llamada fuera de `/api/auth/*` pone la sesión en anónima (`setUnauthorizedHandler` en `api/client.ts`, registrado en `AuthProvider`). `/login` y `/me` no disparan el aviso, para que el error de contraseña se muestre en el formulario.
+- 2026-12-02 (E2-T3): "Hoy" pide `GET /api/appointments?date=` con la fecha de Bogotá (`en-CA` da `YYYY-MM-DD`). El backend ya ordena por hora; el front no reordena.
 - 2026-11-21 (E2-T2): sesión en `AuthProvider` + `useSession` (`src/auth/`). Al cargar se llama `GET /api/auth/me`; un 401 significa sin sesión. `RequireSession` redirige a `/login` y `App.tsx` define las rutas (`react-router-dom` 7).
 - 2026-11-21 (E2-T2): puertos seguros: Vite escucha solo en `127.0.0.1:5173` con `strictPort`, el proxy `/api` apunta a `127.0.0.1:8080` y `preview` a `127.0.0.1:4173`. El servidor de desarrollo no queda expuesto en la red local.
 - 2026-11-21 (E2-T2): diseño "libro de agenda": azul cobalto, negro y blanco; marca en serif (Georgia) y texto en sans. Sin tarjetas genéricas ni etiquetas en mayúsculas. Botones ≥ 48 px, texto base 18 px, foco visible con borde azul.
@@ -63,10 +70,11 @@ E1-T8 y E1-T9 listas en código y pruebas. Suite completa: 158 tests en verde (D
 - (ninguno)
 
 ## Ideas para después
-- Si la sesión caduca con la app abierta, las llamadas responden 401 pero la app no vuelve a `/login` todavía. Resolver en E2-T3 (manejo de expiración en `AuthProvider`); por eso el ítem de expiración de `SEGURIDAD.md > E2` sigue sin marcar.
 - Clientes que pagan a fin de mes (cepillados semanales): posible cuentas por cobrar — fuera de alcance por ahora.
 
 ## Bitácora (más reciente arriba)
+- 2026-12-02 — E2-T4 y corrección de E2-T3: formulario "Nueva cita" (`NewAppointmentPage`, ruta `/citas/nueva`) con servicios desde `GET /api/services`, precio prellenado, validación en español y foco en el aviso de error. "Hoy" ahora abre cada cita para "Marcar atendida" o "Cancelar cita" (con confirmación). Colores de estado corregidos según `front-react-tailwind`: Por atender en lugar de "Programada", No asistió en gris. Utilidades nuevas: `src/lib/bogota.ts` (fechas) y `src/lib/messages.ts` (errores). Pruebas: 32 verdes en frontend (5 archivos). `npm run build` y `npm run lint` sin errores. Backend y base de datos verificados: Docker Desktop encendido, `docker compose up -d`, Flyway valida 4 migraciones, `/api/auth/csrf` 200 y `/api/services` sin sesión 401. Pendiente: probar con la contraseña de la dueña en el navegador y la revisión visual a 360 px. Sin commit (pendiente de OK). Pendiente de diseño: botón "No asistió" (la API ya lo permite) no entró en este alcance.
+- 2026-12-02 — E2-T3: pantalla "Hoy" con las citas del día (`TodayPage`): hora de Bogotá, cliente, servicio, estado con texto + ícono + color, fecha de asignación. Estados de carga, error con "Intentar de nuevo" y vacío. Expiración de sesión: un 401 devuelve a `/login`. Pruebas: 19 verdes en frontend (7 de cliente de API, incluidas 2 nuevas de 401; 7 de sesión en `App.test.tsx`; 4 de `TodayPage`; 1 de expiración en `AuthProvider.test.tsx`). `npm run build`, `npm test` y `npm run lint` sin errores. Pendiente: revisión visual a 360 px (no se hizo en navegador). Sin commit (pendiente de OK).
 - 2026-11-21 — E2-T2: login (`LoginPage`), sesión (`AuthProvider`/`useSession`), rutas protegidas (`RequireSession` + `SessionHeader` con "Salir") y pantalla "Hoy" provisional (`TodayPage`, solo fecha y título). Dependencia nueva: `react-router-dom`. Pruebas: 7 de sesión en `App.test.tsx`; frontend en total 12 verdes. `npm run build` y `npm run lint` sin errores. Puertos de Vite fijados a `127.0.0.1`. Sin push (pendiente de OK).
 - 2026-11-21 — E2-T1: proyecto `frontend/` con Vite 8 + React 19 + TypeScript + Tailwind 4, `npm test` (Vitest + Testing Library) y `npm run lint` / `npm run build`. Cliente de API tipado en `src/api/` (`types.ts` espeja los DTOs del backend; `client.ts` con `credentials: 'include'`, cabecera `X-XSRF-TOKEN` en escrituras, reintento tras 403 y `ApiError` con `{code, message}`). Vite con proxy `/api` → `localhost:8080`. Pruebas: 5 verdes del cliente. Commit `40012d8`.
 - 2026-11-20 — E1-T9: `StatsService` + `StatsController` (`GET /api/stats/summary`), consultas agregadas en `AppointmentRepository`, proyecciones `StatusTotal`/`ServiceCount`, regla ADMIN en `/api/stats/**`. Cambio de E1-T8: el precio pasa a ser obligatorio por cita (V4 `NOT NULL`, validación en API y servicio). Tests: 6 unitarios de `StatsService`, 1 integración con PostgreSQL, 3 de controlador, 3 de seguridad; los fixtures de citas ahora llevan precio. Suite completa 158 verdes. Sin commit (pendiente de OK). Verificación de errores de `AppointmentController.java`: compila sin errores ni avisos; sus tests pasan.
