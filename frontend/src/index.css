@@ -1,11 +1,13 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
 
 @theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --color-ink: #0b0d12;
-  --color-cobalt: #1d3fb8;
-  --color-cobalt-deep: #0e2366;
-  --color-mist: #e4e9f8;
-  --font-display: Georgia, "Times New Roman", serif;
+  --color-cobalt: #2563eb;
+  --color-cobalt-deep: #1e3a8a;
+  --color-mist: #eaf1ff;
 }
 
 html {
@@ -13,7 +15,17 @@ html {
 }
 
 body {
-  @apply bg-white text-ink antialiased;
+  @apply bg-zinc-50 text-ink antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+.aurora {
+  background-color: #f4f7ff;
+  background-image:
+    radial-gradient(60% 55% at 8% 0%, rgb(37 99 235 / 0.32), transparent 62%),
+    radial-gradient(50% 50% at 96% 6%, rgb(14 165 233 / 0.26), transparent 60%),
+    radial-gradient(60% 55% at 50% 100%, rgb(30 58 138 / 0.22), transparent 65%),
+    radial-gradient(40% 40% at 80% 60%, rgb(147 197 253 / 0.25), transparent 70%);
 }
 
 :focus-visible {

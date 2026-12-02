@@ -99,7 +99,7 @@ describe('nueva cita', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cita' }))
 
-    expect((await screen.findByRole('alert')).textContent).toBe('Ese horario ya está ocupado. Elige otra hora.')
+    expect((await screen.findByRole('alert')).textContent).toContain('Ese horario no está disponible')
     expect(screen.queryByText('Pantalla Hoy')).toBeNull()
   })
 

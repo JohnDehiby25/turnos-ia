@@ -4,7 +4,8 @@ export const CONNECTION_ERROR = 'No hay conexión con el servidor. Intenta de nu
 const UNKNOWN_ERROR = 'Algo salió mal. Intenta de nuevo.'
 
 const MESSAGES: Record<string, string> = {
-  APPOINTMENT_NOT_AVAILABLE: 'Ese horario ya está ocupado. Elige otra hora.',
+  APPOINTMENT_NOT_AVAILABLE:
+    'Ese horario no está disponible. Puede estar fuera del horario del salón, cruzarse con el almuerzo o con otra cita. Elige otra hora.',
   APPOINTMENT_IN_PAST: 'No puedes agendar una hora que ya pasó.',
   APPOINTMENT_PRICE_REQUIRED: 'Escribe el precio de la cita.',
   APPOINTMENT_NOT_FOUND: 'Esa cita ya no existe. Se actualizará la lista.',

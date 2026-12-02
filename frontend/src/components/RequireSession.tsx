@@ -7,7 +7,7 @@ export function RequireSession() {
 
   if (session.status === 'loading') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-white p-6">
+      <main className="aurora flex min-h-screen items-center justify-center p-6">
         <p role="status" className="text-lg font-medium text-ink">
           Cargando…
         </p>
@@ -18,7 +18,7 @@ export function RequireSession() {
   if (session.status === 'anonymous') return <Navigate to="/login" replace />
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-zinc-50">
       <SessionHeader username={session.user.username} />
       <Outlet />
     </div>
