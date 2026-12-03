@@ -9,7 +9,15 @@ vi.mock('./api/client', async () => {
   const actual = await vi.importActual<typeof import('./api/client')>('./api/client')
   return {
     ...actual,
-    api: { me: vi.fn(), login: vi.fn(), logout: vi.fn(), listAppointments: vi.fn() },
+    api: {
+      me: vi.fn(),
+      login: vi.fn(),
+      logout: vi.fn(),
+      listAppointments: vi.fn(),
+      changeAppointmentStatus: vi.fn(),
+      rescheduleAppointment: vi.fn(),
+      statsSummary: vi.fn(),
+    },
   }
 })
 
@@ -29,6 +37,16 @@ describe('panel de sesión', () => {
   beforeEach(() => {
     vi.mocked(api.me).mockRejectedValue(new ApiError(401, 'UNAUTHENTICATED', 'Necesitas iniciar sesión'))
     vi.mocked(api.listAppointments).mockResolvedValue([])
+    vi.mocked(api.statsSummary).mockResolvedValue({
+      from: '',
+      to: '',
+      countByStatus: {},
+      earned: 0,
+      projected: 0,
+      notCollected: 0,
+      tips: 0,
+      topServices: [],
+    })
   })
 
   afterEach(() => {

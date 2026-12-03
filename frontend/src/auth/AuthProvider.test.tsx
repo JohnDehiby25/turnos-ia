@@ -17,8 +17,9 @@ describe('expiración de sesión', () => {
   beforeEach(() => {
     fetchMock = vi.fn(async (url: string) => {
       if (url === '/api/auth/me') return json({ username: 'admin', role: 'ADMIN' })
-      if (url.startsWith('/api/appointments')) {
-        const llamadas = fetchMock.mock.calls.filter(([u]) => String(u).startsWith('/api/appointments')).length
+      if (url.startsWith('/api/appointments')) return json({ code: 'INTERNAL', message: 'Error' }, 500)
+      if (url.startsWith('/api/stats/summary')) {
+        const llamadas = fetchMock.mock.calls.filter(([u]) => String(u).startsWith('/api/stats/summary')).length
         return llamadas === 1
           ? json({ code: 'INTERNAL', message: 'Error' }, 500)
           : json({ code: 'UNAUTHENTICATED', message: 'Necesitas iniciar sesión' }, 401)
@@ -43,7 +44,7 @@ describe('expiración de sesión', () => {
     )
 
     expect(await screen.findByRole('heading', { name: 'Hoy' })).toBeTruthy()
-    fireEvent.click(await screen.findByRole('button', { name: 'Intentar de nuevo' }))
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Intentar de nuevo' }))[0])
 
     expect(await screen.findByRole('button', { name: 'Entrar' })).toBeTruthy()
     expect(screen.queryByRole('heading', { name: 'Hoy' })).toBeNull()

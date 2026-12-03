@@ -13,8 +13,25 @@ const assignedFormatter = new Intl.DateTimeFormat('es-CO', {
   timeZone: BOGOTA_TZ,
 })
 
+const shortDateFormatter = new Intl.DateTimeFormat('es-CO', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: BOGOTA_TZ,
+})
+
 export function todayIso(now: Date = new Date()): string {
   return isoDateFormatter.format(now)
+}
+
+export function isoInDays(days: number): string {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return isoDateFormatter.format(date)
+}
+
+export function isoOfInstant(instant: string): string {
+  return isoDateFormatter.format(new Date(instant))
 }
 
 export function todayLabel(now: Date = new Date()): string {
@@ -27,6 +44,10 @@ export function formatTime(iso: string): string {
 
 export function formatAssigned(iso: string): string {
   return assignedFormatter.format(new Date(iso))
+}
+
+export function formatShortDate(iso: string): string {
+  return shortDateFormatter.format(new Date(iso))
 }
 
 export function bogotaInstant(date: string, time: string): string {
