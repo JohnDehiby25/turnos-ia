@@ -59,6 +59,7 @@ export interface DayScheduleResponse {
   closeTime: string | null
   lunchStart: string | null
   lunchEnd: string | null
+  decided: boolean
 }
 
 export interface DayScheduleRequest {

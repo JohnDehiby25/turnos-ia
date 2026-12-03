@@ -11,10 +11,11 @@ public record DayScheduleResponse(
 		LocalTime openTime,
 		LocalTime closeTime,
 		LocalTime lunchStart,
-		LocalTime lunchEnd) {
+		LocalTime lunchEnd,
+		boolean decided) {
 
-	public static DayScheduleResponse from(DaySchedule schedule) {
+	public static DayScheduleResponse from(DaySchedule schedule, boolean decided) {
 		return new DayScheduleResponse(schedule.date(), schedule.open(), schedule.openTime(),
-				schedule.closeTime(), schedule.lunchStart(), schedule.lunchEnd());
+				schedule.closeTime(), schedule.lunchStart(), schedule.lunchEnd(), decided);
 	}
 }

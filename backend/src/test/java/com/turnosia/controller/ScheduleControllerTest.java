@@ -3,6 +3,7 @@ package com.turnosia.controller;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -65,6 +66,12 @@ class ScheduleControllerTest {
 				.content("{\"open\":true}"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.code").value("SCHEDULE_TIMES_REQUIRED"));
+	}
+
+	@Test
+	void deleteOverride_removesDecision_returns204() throws Exception {
+		mockMvc.perform(delete("/api/schedule/days/2026-11-22"))
+				.andExpect(status().isNoContent());
 	}
 
 	@Test

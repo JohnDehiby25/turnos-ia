@@ -89,7 +89,7 @@ Orden de verificación antes de dar una tarea por terminada: compila → tests (
 
 ## Dónde leer más
 - Backend o frontend: `docs/BUENAS_PRACTICAS.md`, skills `capas-spring-boot` / `front-react-tailwind`.
-- Agenda (solapes, horarios, domingos): skill `reglas-de-agenda`. Precios y resúmenes: skill `precios-y-estadisticas`.
+- Agenda (solapes, horarios, días): skill `reglas-de-agenda`. Precios y resúmenes: skill `precios-y-estadisticas`.
 - Bot: `docs/BOT_SPEC.md`.
 
 ## Buenas prácticas (resumen)

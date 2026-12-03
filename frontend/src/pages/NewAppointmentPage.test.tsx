@@ -22,6 +22,7 @@ const abierto: DayScheduleResponse = {
   closeTime: '18:00:00',
   lunchStart: '13:00:00',
   lunchEnd: '14:00:00',
+  decided: true,
 }
 
 function renderForm() {

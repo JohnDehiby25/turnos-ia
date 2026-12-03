@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
-import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalTime;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -22,12 +22,12 @@ import com.turnosia.TestcontainersConfiguration;
 import com.turnosia.domain.Appointment;
 import com.turnosia.domain.AppointmentStatus;
 import com.turnosia.domain.Client;
+import com.turnosia.domain.DayOverride;
 import com.turnosia.domain.ServiceType;
-import com.turnosia.domain.WorkingHours;
 import com.turnosia.repository.AppointmentRepository;
 import com.turnosia.repository.ClientRepository;
+import com.turnosia.repository.DayOverrideRepository;
 import com.turnosia.repository.ServiceTypeRepository;
-import com.turnosia.repository.WorkingHoursRepository;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -35,6 +35,7 @@ import com.turnosia.repository.WorkingHoursRepository;
 class AppointmentServiceIntegrationTest {
 
 	private static final Instant MONDAY_9 = Instant.parse("2030-01-07T14:00:00Z");
+	private static final LocalDate MONDAY_DATE = LocalDate.of(2030, 1, 7);
 	private static final Duration CEPILLADO = Duration.ofMinutes(45);
 
 	@Autowired
@@ -50,7 +51,7 @@ class AppointmentServiceIntegrationTest {
 	private ServiceTypeRepository serviceTypeRepository;
 
 	@Autowired
-	private WorkingHoursRepository workingHoursRepository;
+	private DayOverrideRepository dayOverrideRepository;
 
 	@Autowired
 	private JdbcTemplate jdbc;
@@ -59,8 +60,8 @@ class AppointmentServiceIntegrationTest {
 
 	@BeforeEach
 	void setUp() {
-		workingHoursRepository.save(new WorkingHours(DayOfWeek.MONDAY, true,
-				LocalTime.of(8, 0), LocalTime.of(18, 0), LocalTime.of(12, 0), LocalTime.of(13, 0)));
+		dayOverrideRepository.save(new DayOverride(MONDAY_DATE, true,
+				LocalTime.of(8, 0), LocalTime.of(18, 0), LocalTime.of(12, 0), LocalTime.of(13, 0), null));
 		cepilladoId = serviceTypeRepository.save(new ServiceType("Cepillado", 45, new BigDecimal("35000.00"))).getId();
 	}
 

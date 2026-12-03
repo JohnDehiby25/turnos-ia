@@ -1,6 +1,5 @@
 package com.turnosia.service;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Optional;
@@ -9,19 +8,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.turnosia.domain.DayOverride;
-import com.turnosia.domain.WorkingHours;
 import com.turnosia.repository.DayOverrideRepository;
-import com.turnosia.repository.WorkingHoursRepository;
 
+/**
+ * El horario no es semanal: cada día depende de la decisión de la dueña.
+ * Un día sin decisión está cerrado; un override abierto define apertura, cierre y almuerzo.
+ */
 @Service
 public class ScheduleService {
 
-	private final WorkingHoursRepository workingHoursRepository;
 	private final DayOverrideRepository dayOverrideRepository;
 
-	public ScheduleService(WorkingHoursRepository workingHoursRepository,
-			DayOverrideRepository dayOverrideRepository) {
-		this.workingHoursRepository = workingHoursRepository;
+	public ScheduleService(DayOverrideRepository dayOverrideRepository) {
 		this.dayOverrideRepository = dayOverrideRepository;
 	}
 
@@ -31,12 +29,7 @@ public class ScheduleService {
 		if (override.isPresent()) {
 			return fromOverride(date, override.get());
 		}
-		if (date.getDayOfWeek() == DayOfWeek.SUNDAY) {
-			return DaySchedule.closed(date);
-		}
-		return workingHoursRepository.findByWeekday(date.getDayOfWeek())
-				.map(workingHours -> fromWorkingHours(date, workingHours))
-				.orElseGet(() -> DaySchedule.closed(date));
+		return DaySchedule.closed(date);
 	}
 
 	@Transactional
@@ -51,6 +44,17 @@ public class ScheduleService {
 		DayOverride override = new DayOverride(date, true, openTime, closeTime, lunchStart, lunchEnd, note);
 		dayOverrideRepository.save(override);
 		return fromOverride(date, override);
+	}
+
+	/** Quita la decisión del día; vuelve a cerrado por defecto. */
+	@Transactional
+	public void deleteOverride(LocalDate date) {
+		dayOverrideRepository.deleteById(date);
+	}
+
+	@Transactional(readOnly = true)
+	public boolean hasDecision(LocalDate date) {
+		return dayOverrideRepository.existsById(date);
 	}
 
 	private static void requireValidWindow(LocalTime openTime, LocalTime closeTime) {
@@ -81,13 +85,5 @@ public class ScheduleService {
 		}
 		return new DaySchedule(date, true, override.getOpenTime(), override.getCloseTime(),
 				override.getLunchStart(), override.getLunchEnd());
-	}
-
-	private static DaySchedule fromWorkingHours(LocalDate date, WorkingHours workingHours) {
-		if (!workingHours.isOpen()) {
-			return DaySchedule.closed(date);
-		}
-		return new DaySchedule(date, true, workingHours.getOpenTime(), workingHours.getCloseTime(),
-				workingHours.getLunchStart(), workingHours.getLunchEnd());
 	}
 }

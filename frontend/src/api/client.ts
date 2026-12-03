@@ -117,6 +117,7 @@ export const api = {
     request<DayScheduleResponse>('GET', `/api/schedule/days/${date}`),
   saveDaySchedule: (date: string, body: DayScheduleRequest) =>
     request<DayScheduleResponse>('PUT', `/api/schedule/days/${date}`, body),
+  deleteDaySchedule: (date: string) => request<void>('DELETE', `/api/schedule/days/${date}`),
 
   listServices: () => request<ServiceResponse[]>('GET', '/api/services'),
   updateServicePrice: (id: number, body: UpdateServicePriceRequest) =>
