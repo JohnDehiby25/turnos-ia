@@ -9,7 +9,7 @@ vi.mock('../api/client', async () => {
   const actual = await vi.importActual<typeof import('../api/client')>('../api/client')
   return {
     ...actual,
-    api: { listServices: vi.fn(), createAppointment: vi.fn(), getDaySchedule: vi.fn() },
+    api: { listServices: vi.fn(), createAppointment: vi.fn(), getDaySchedule: vi.fn(), freeSlots: vi.fn() },
   }
 })
 
@@ -25,9 +25,9 @@ const abierto: DayScheduleResponse = {
   decided: true,
 }
 
-function renderForm() {
+function renderForm(state?: { date?: string; time?: string; serviceTypeId?: string }) {
   return render(
-    <MemoryRouter initialEntries={['/citas/nueva']}>
+    <MemoryRouter initialEntries={[{ pathname: '/citas/nueva', state }]}>
       <Routes>
         <Route path="/" element={<p>Pantalla Hoy</p>} />
         <Route path="/citas/nueva" element={<NewAppointmentPage />} />
@@ -48,6 +48,7 @@ describe('nueva cita', () => {
     vi.mocked(api.listServices).mockResolvedValue([mechas])
     vi.mocked(api.createAppointment).mockResolvedValue({} as never)
     vi.mocked(api.getDaySchedule).mockResolvedValue(abierto)
+    vi.mocked(api.freeSlots).mockResolvedValue([])
   })
 
   afterEach(() => {
@@ -151,5 +152,35 @@ describe('nueva cita', () => {
 
     expect((await screen.findByRole('alert')).textContent).toContain('No pudimos cargar los servicios')
     expect(screen.queryByRole('button', { name: 'Guardar cita' })).toBeNull()
+  })
+
+  it('huecosLibres_muestraBotonesDeHora_yAlTocarSelecciona', async () => {
+    vi.mocked(api.freeSlots).mockResolvedValue([
+      { start: '2026-12-03T14:00:00Z', end: '2026-12-03T15:00:00Z' },
+      { start: '2026-12-03T15:00:00Z', end: '2026-12-03T16:00:00Z' },
+    ])
+    renderForm()
+
+    fireEvent.click(await screen.findByRole('button', { name: '09:00' }))
+
+    expect((screen.getByLabelText('Hora de inicio') as HTMLInputElement).value).toBe('09:00')
+  })
+
+  it('sinHuecosLibres_avisaQueNoHay', async () => {
+    renderForm()
+
+    expect(await screen.findByText('No hay huecos libres ese día con ese servicio.')).toBeTruthy()
+  })
+
+  it('prefillDesdeDisponibilidad_poneFechaHoraYServicio', async () => {
+    vi.mocked(api.listServices).mockResolvedValue([
+      mechas,
+      { id: 2, name: 'Cepillado', durationMin: 45, price: null },
+    ])
+    renderForm({ date: '2026-12-05', time: '11:00', serviceTypeId: '2' })
+
+    expect((await screen.findByLabelText('Fecha') as HTMLInputElement).value).toBe('2026-12-05')
+    expect((screen.getByLabelText('Hora de inicio') as HTMLInputElement).value).toBe('11:00')
+    expect(((await screen.findByRole('radio', { name: /Cepillado/ })) as HTMLInputElement).checked).toBe(true)
   })
 })

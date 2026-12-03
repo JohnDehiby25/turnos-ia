@@ -1,9 +1,9 @@
 import { CalendarDays, Check, CircleAlert, Clock, Wallet } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
-import type { CreateAppointmentRequest, DayScheduleResponse, ServiceResponse } from '../api/types'
-import { bogotaInstant, todayIso } from '../lib/bogota'
+import type { CreateAppointmentRequest, DayScheduleResponse, FreeSlotResponse, ServiceResponse } from '../api/types'
+import { bogotaHm, bogotaInstant, todayIso } from '../lib/bogota'
 import { messageFor } from '../lib/messages'
 import { formatPrice, serviceVisual } from '../lib/services'
 
@@ -62,17 +62,21 @@ function scheduleText(day: DayScheduleResponse | null): string {
 
 export function NewAppointmentPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const prefill = (location.state ?? null) as { date?: string; time?: string; serviceTypeId?: string } | null
   const alertRef = useRef<HTMLDivElement>(null)
   const [services, setServices] = useState<ServiceResponse[] | null>(null)
   const [servicesFailed, setServicesFailed] = useState(false)
+  const [slots, setSlots] = useState<FreeSlotResponse[]>([])
+  const [slotsLoaded, setSlotsLoaded] = useState(false)
   const [day, setDay] = useState<DayScheduleResponse | null>(null)
   const [values, setValues] = useState<FormValues>({
     firstName: '',
     lastName: '',
     phone: '',
     serviceTypeId: '',
-    date: todayIso(),
-    time: '',
+    date: prefill?.date ?? todayIso(),
+    time: prefill?.time ?? '',
     price: '',
   })
   const [problems, setProblems] = useState<string[]>([])
@@ -86,7 +90,12 @@ export function NewAppointmentPage() {
         if (!active) return
         setServices(list)
         const first = list[0]
-        if (first) setValues((current) => ({ ...current, serviceTypeId: String(first.id), price: priceText(first) }))
+        const chosen = prefill?.serviceTypeId ?? (first ? String(first.id) : '')
+        setValues((current) => ({
+          ...current,
+          serviceTypeId: chosen,
+          price: priceText(list.find((item) => String(item.id) === chosen) ?? first),
+        }))
       })
       .catch(() => {
         if (active) setServicesFailed(true)
@@ -94,7 +103,7 @@ export function NewAppointmentPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [prefill])
 
   useEffect(() => {
     let active = true
@@ -111,13 +120,38 @@ export function NewAppointmentPage() {
     }
   }, [values.date])
 
+  useEffect(() => {
+    if (!values.serviceTypeId || !values.date) return
+    let active = true
+    api
+      .freeSlots(values.date, values.date, Number(values.serviceTypeId))
+      .then((free) => {
+        if (active) {
+          setSlots(free)
+          setSlotsLoaded(true)
+        }
+      })
+      .catch(() => {
+        if (active) setSlotsLoaded(true)
+      })
+    return () => {
+      active = false
+    }
+  }, [values.date, values.serviceTypeId])
+
   function update<K extends keyof FormValues>(key: K, value: FormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }))
+    if (key === 'date') {
+      setSlots([])
+      setSlotsLoaded(false)
+    }
   }
 
   function chooseService(id: string) {
     const service = services?.find((item) => String(item.id) === id)
     setValues((current) => ({ ...current, serviceTypeId: id, price: service ? priceText(service) : current.price }))
+    setSlots([])
+    setSlotsLoaded(false)
   }
 
   function showProblems(messages: string[]) {
@@ -312,6 +346,32 @@ export function NewAppointmentPage() {
                   <p id="schedule-hint" className="text-base text-zinc-600">
                     {scheduleText(day)}
                   </p>
+                </div>
+                <div className="flex flex-col gap-2 sm:col-span-2">
+                  {slotsLoaded && slots.length === 0 && (
+                    <p className="text-base font-medium text-amber-800">No hay huecos libres ese día con ese servicio.</p>
+                  )}
+                  {slotsLoaded && slots.length > 0 && (
+                    <>
+                      <p className="text-base font-semibold text-ink">Huecos disponibles:</p>
+                      <div className="flex flex-wrap gap-2">
+                        {slots.map((slot) => (
+                          <button
+                            key={slot.start}
+                            type="button"
+                            onClick={() => update('time', bogotaHm(slot.start))}
+                            className={`min-h-11 rounded-xl border-2 px-3 text-base font-semibold transition-colors ${
+                              values.time === bogotaHm(slot.start)
+                                ? 'border-cobalt bg-cobalt text-white'
+                                : 'border-zinc-300 bg-white text-ink hover:border-cobalt hover:text-cobalt'
+                            }`}
+                          >
+                            {bogotaHm(slot.start)}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
                 <div className="flex flex-col gap-2 sm:col-span-2">
                   <label htmlFor="price" className={`${labelClass} flex items-center gap-2`}>

@@ -1,4 +1,4 @@
-import { CalendarDays, LogOut, Scissors } from 'lucide-react'
+import { CalendarClock, CalendarDays, LogOut, Scissors } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useSession } from '../auth/session'
 
@@ -26,6 +26,14 @@ export function SessionHeader({ username }: { username: string }) {
             <CalendarDays size={18} aria-hidden="true" />
             <span className="hidden sm:inline">Horario</span>
             <span className="sm:hidden">Horas</span>
+          </Link>
+          <Link
+            to="/disponibilidad"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-base font-semibold text-cobalt-deep transition-colors hover:bg-blue-50"
+          >
+            <CalendarClock size={18} aria-hidden="true" />
+            <span className="hidden sm:inline">Disponibilidad</span>
+            <span className="sm:hidden">Huecos</span>
           </Link>
         </div>
         <button

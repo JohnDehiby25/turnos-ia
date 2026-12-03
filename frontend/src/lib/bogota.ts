@@ -53,3 +53,14 @@ export function formatShortDate(iso: string): string {
 export function bogotaInstant(date: string, time: string): string {
   return `${date}T${time}:00${BOGOTA_OFFSET}`
 }
+
+const hmFormatter = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+  timeZone: BOGOTA_TZ,
+})
+
+export function bogotaHm(iso: string): string {
+  return hmFormatter.format(new Date(iso))
+}

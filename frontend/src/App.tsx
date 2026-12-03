@@ -3,6 +3,7 @@ import { AuthProvider } from './auth/AuthProvider'
 import { RequireSession } from './components/RequireSession'
 import { LoginPage } from './pages/LoginPage'
 import { NewAppointmentPage } from './pages/NewAppointmentPage'
+import { DisponibilidadPage } from './pages/DisponibilidadPage'
 import { HorarioPage } from './pages/HorarioPage'
 import { TodayPage } from './pages/TodayPage'
 
@@ -14,6 +15,7 @@ export function AppRoutes() {
         <Route path="/" element={<TodayPage />} />
         <Route path="/citas/nueva" element={<NewAppointmentPage />} />
         <Route path="/horario" element={<HorarioPage />} />
+        <Route path="/disponibilidad" element={<DisponibilidadPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
