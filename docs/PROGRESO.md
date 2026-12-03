@@ -4,8 +4,8 @@
 - Etapa: E1 — cerrada (puerta de salida aprobada por el desarrollador)
 - Última tarea publicada: E1-T7, E1-T8 y E1-T9 en commit `b1d72d4` (push a `main`)
 - Etapa: E2 — Panel web. E2-T1 en commit `40012d8`. E2-T2 en commit local (`git log`), sin push (pendiente de OK del desarrollador)
-- E2-T3 y E2-T4 hechas (pendientes de OK y commit): "Hoy" con turnos reales, nueva cita, marcar atendida y cancelar con confirmación
-- Próxima tarea: E2-T5 (disponibilidad por rango de fechas), con plan previo y OK del desarrollador
+- E2-T3 a E2-T6 y E2-T8/E2-T9 hechas: "Hoy" con turnos reales, nueva cita, acciones por cita (atender, no asistió, cambiar hora, cancelar), horario día a día, disponibilidad por rango, panel diario separado de gestión, precios y resumen
+- Próxima tarea: E2-T7 (PWA instalable), con plan previo y OK del desarrollador
 
 ## Punto de control
 E1-T8 y E1-T9 listas en código y pruebas. Suite completa: 158 tests en verde (Docker encendido).
@@ -74,6 +74,7 @@ E1-T8 y E1-T9 listas en código y pruebas. Suite completa: 158 tests en verde (D
 - Clientes que pagan a fin de mes (cepillados semanales): posible cuentas por cobrar — fuera de alcance por ahora.
 
 ## Bitácora (más reciente arriba)
+- 2026-12-02 — Paneles separados y seguridad (sin commit, pendiente de OK): la vista diaria ("Hoy", citas y clientes) se separa del panel de gestión (Horario, Disponibilidad, Precios, Resumen), visible solo para rol ADMIN (`RequireAdmin` + enlaces ocultos; hay prueba con rol USER). Pantallas nuevas: Precios (editar precio por servicio, "por confirmar") y Resumen (día/semana/mes con contadores, dinero y servicios más pedidos). Seguridad: `SecurityHeadersFilter` (nosniff, DENY, no-referrer, no-store) con prueba en `SecurityIntegrationTest`; verificado cero `innerHTML`/`eval` en el front y cero SQL nativo en el backend; `maxLength` en formularios. Pruebas: backend 164, frontend 60, build y lint sin errores.
 - 2026-12-02 — E2-T5: disponibilidad por rango de fechas. Pantalla `/disponibilidad` (enlace en la barra superior): servicio + rango de fechas, huecos libres agrupados por día; al tocar un hueco abre "Nueva cita" con fecha, hora y servicio prellenados. En "Nueva cita" se muestran los huecos libres del día y servicio elegidos como botones de hora. Pruebas: 49 verdes, build y lint sin errores.
 - 2026-12-02 — Panel con secciones (sin commit aún): la pantalla "Hoy" ahora tiene tres secciones definidas: contadores del resumen del día (por atender, atendidas, ganado hoy, por cobrar, desde `GET /api/stats/summary`), "Citas de hoy" y "Próximos días" (citas `SCHEDULED` de los próximos 14 días, con su fecha). Acciones ampliadas por cita: marcar atendida, no asistió, cambiar hora (reprogramar con fecha y hora) y cancelar con confirmación. Cada sección maneja por separado carga, error y vacío. Pruebas: 42 verdes, build y lint sin errores.
 - 2026-12-02 — Horario día a día (E2-T6 adelantada): el horario depende de la decisión de la dueña por fecha; un día sin decisión queda cerrado. Backend: `ScheduleService` solo usa `day_override`, `DELETE /api/schedule/days/{date}`, campo `decided` en el GET. Frontend: pantalla `/horario` con 14 días navegables, edición de apertura/cierre/almuerzo, cerrar día y quitar decisión; acceso desde la barra superior. Pruebas: backend 163 verdes, frontend 40 verdes, build y lint sin errores. Base de desarrollo: se borró el horario semanal de ejemplo y se definió solo el 2026-12-03 (09:00–18:00, almuerzo 13:00–14:00) para conservar la cita de ese día. Skill `reglas-de-agenda` actualizada. Commit y push con OK del desarrollador.

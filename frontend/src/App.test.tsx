@@ -22,6 +22,7 @@ vi.mock('./api/client', async () => {
 })
 
 const usuaria = { username: 'admin', role: 'ADMIN' }
+const operadora = { username: 'operadora', role: 'USER' }
 
 function renderApp(path: string) {
   return render(
@@ -123,5 +124,32 @@ describe('panel de sesión', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Salir' }))
 
     expect(await screen.findByRole('button', { name: 'Entrar' })).toBeTruthy()
+  })
+
+  it('admin_veEnlacesDeGestion', async () => {
+    vi.mocked(api.me).mockResolvedValue(usuaria)
+    renderApp('/')
+
+    expect(await screen.findByRole('heading', { name: 'Hoy' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Precios' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Resumen' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Horario' })).toBeTruthy()
+  })
+
+  it('rolUsuario_noVeEnlacesDeGestion', async () => {
+    vi.mocked(api.me).mockResolvedValue(operadora)
+    renderApp('/')
+
+    expect(await screen.findByRole('heading', { name: 'Hoy' })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'Precios' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Horario' })).toBeNull()
+  })
+
+  it('rolUsuario_entraARutaDeGestion_redirigeAHoy', async () => {
+    vi.mocked(api.me).mockResolvedValue(operadora)
+    renderApp('/precios')
+
+    expect(await screen.findByRole('heading', { name: 'Hoy' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Precios' })).toBeNull()
   })
 })

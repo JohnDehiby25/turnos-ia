@@ -2,14 +2,14 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type AppointmentFilter } from '../api/client'
-import type { AppointmentResponse, StatsSummary } from '../api/types'
+import type { AppointmentResponse } from '../api/types'
 import { TodayPage } from './TodayPage'
 
 vi.mock('../api/client', async () => {
   const actual = await vi.importActual<typeof import('../api/client')>('../api/client')
   return {
     ...actual,
-    api: { listAppointments: vi.fn(), changeAppointmentStatus: vi.fn(), rescheduleAppointment: vi.fn(), statsSummary: vi.fn() },
+    api: { listAppointments: vi.fn(), changeAppointmentStatus: vi.fn(), rescheduleAppointment: vi.fn() },
   }
 })
 
@@ -27,20 +27,6 @@ function cita(overrides: Partial<AppointmentResponse>): AppointmentResponse {
     priceCharged: 150000,
     createdAt: '2026-12-01T20:00:00Z',
     updatedAt: '2026-12-01T20:00:00Z',
-    ...overrides,
-  }
-}
-
-function resumen(overrides: Partial<StatsSummary>): StatsSummary {
-  return {
-    from: '2026-12-02',
-    to: '2026-12-02',
-    countByStatus: { SCHEDULED: 0, ATTENDED: 0, CANCELLED: 0, NO_SHOW: 0 },
-    earned: 0,
-    projected: 0,
-    notCollected: 0,
-    tips: 0,
-    topServices: [],
     ...overrides,
   }
 }
@@ -67,7 +53,6 @@ describe('panel Hoy', () => {
     vi.mocked(api.listAppointments).mockImplementation((filter: AppointmentFilter) =>
       Promise.resolve(filter.date ? hoy : proximos),
     )
-    vi.mocked(api.statsSummary).mockResolvedValue(resumen({}))
     vi.mocked(api.changeAppointmentStatus).mockResolvedValue({} as never)
     vi.mocked(api.rescheduleAppointment).mockResolvedValue({} as never)
   })
@@ -75,22 +60,6 @@ describe('panel Hoy', () => {
   afterEach(() => {
     cleanup()
     vi.clearAllMocks()
-  })
-
-  it('resumen_muestraContadoresYDineroDelDia', async () => {
-    vi.mocked(api.statsSummary).mockResolvedValue(
-      resumen({ countByStatus: { SCHEDULED: 2, ATTENDED: 1 }, earned: 150000, projected: 80000 }),
-    )
-    renderPanel()
-
-    expect(await screen.findByText('por atender')).toBeTruthy()
-    expect(screen.getByText('atendidas')).toBeTruthy()
-    expect(screen.getByText('ganado hoy')).toBeTruthy()
-    expect(screen.getByText('por cobrar')).toBeTruthy()
-    expect(screen.getByText('2')).toBeTruthy()
-    expect(screen.getByText('1')).toBeTruthy()
-    expect(screen.getByText(/150\.000/)).toBeTruthy()
-    expect(screen.getByText(/80\.000/)).toBeTruthy()
   })
 
   it('citasDeHoy_muestraHoraClienteServicioYEstadoConTexto', async () => {

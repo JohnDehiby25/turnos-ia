@@ -282,6 +282,7 @@ export function NewAppointmentPage() {
                   <input
                     id="firstName"
                     autoComplete="given-name"
+                    maxLength={120}
                     value={values.firstName}
                     onChange={(event) => update('firstName', event.target.value)}
                     className={inputClass}
@@ -294,6 +295,7 @@ export function NewAppointmentPage() {
                   <input
                     id="lastName"
                     autoComplete="family-name"
+                    maxLength={120}
                     value={values.lastName}
                     onChange={(event) => update('lastName', event.target.value)}
                     className={inputClass}
@@ -308,6 +310,7 @@ export function NewAppointmentPage() {
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel"
+                    maxLength={20}
                     value={values.phone}
                     onChange={(event) => update('phone', event.target.value)}
                     className={inputClass}
@@ -384,6 +387,7 @@ export function NewAppointmentPage() {
                     inputMode="numeric"
                     min={0}
                     step={1000}
+                    maxLength={13}
                     value={values.price}
                     onChange={(event) => update('price', event.target.value)}
                     aria-describedby="price-hint"

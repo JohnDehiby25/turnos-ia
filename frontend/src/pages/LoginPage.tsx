@@ -65,6 +65,7 @@ export function LoginPage() {
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
+              maxLength={64}
               required
               value={username}
               onChange={(event) => setUsername(event.target.value)}
@@ -81,6 +82,7 @@ export function LoginPage() {
               name="password"
               type="password"
               autoComplete="current-password"
+              maxLength={128}
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}

@@ -1,13 +1,16 @@
-import { CalendarClock, CalendarDays, LogOut, Scissors } from 'lucide-react'
+import { BarChart3, CalendarClock, CalendarDays, Home, LogOut, Scissors, Tag } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useSession } from '../auth/session'
 
-export function SessionHeader({ username }: { username: string }) {
+export function SessionHeader({ username, role }: { username: string; role: string }) {
   const { logout } = useSession()
+
+  const navClass =
+    'inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-base font-semibold text-cobalt-deep transition-colors hover:bg-blue-50'
 
   return (
     <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/75 backdrop-blur-md">
-      <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-5 py-3">
+      <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
           <span
             aria-hidden="true"
@@ -17,33 +20,45 @@ export function SessionHeader({ username }: { username: string }) {
           </span>
           <div className="min-w-0">
             <p className="text-lg font-semibold tracking-tight text-ink">Turnos IA</p>
-            <p className="truncate text-base text-zinc-600">{username}</p>
+            <p className="truncate text-sm text-zinc-600">{username}</p>
           </div>
-          <Link
-            to="/horario"
-            className="ml-1 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-base font-semibold text-cobalt-deep transition-colors hover:bg-blue-50"
-          >
-            <CalendarDays size={18} aria-hidden="true" />
-            <span className="hidden sm:inline">Horario</span>
-            <span className="sm:hidden">Horas</span>
-          </Link>
-          <Link
-            to="/disponibilidad"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-base font-semibold text-cobalt-deep transition-colors hover:bg-blue-50"
-          >
-            <CalendarClock size={18} aria-hidden="true" />
-            <span className="hidden sm:inline">Disponibilidad</span>
-            <span className="sm:hidden">Huecos</span>
-          </Link>
         </div>
-        <button
-          type="button"
-          onClick={() => void logout()}
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-base font-semibold text-ink transition-colors hover:bg-zinc-100"
-        >
-          <LogOut size={18} aria-hidden="true" />
-          Salir
-        </button>
+
+        <nav aria-label="Secciones" className="flex items-center gap-1">
+          <Link to="/" className={navClass} aria-label="Hoy">
+            <Home size={18} aria-hidden="true" />
+            <span className="hidden lg:inline">Hoy</span>
+          </Link>
+          {role === 'ADMIN' && (
+            <>
+              <Link to="/horario" className={navClass} aria-label="Horario">
+                <CalendarDays size={18} aria-hidden="true" />
+                <span className="hidden lg:inline">Horario</span>
+              </Link>
+              <Link to="/disponibilidad" className={navClass} aria-label="Disponibilidad">
+                <CalendarClock size={18} aria-hidden="true" />
+                <span className="hidden lg:inline">Disponibilidad</span>
+              </Link>
+              <Link to="/precios" className={navClass} aria-label="Precios">
+                <Tag size={18} aria-hidden="true" />
+                <span className="hidden lg:inline">Precios</span>
+              </Link>
+              <Link to="/resumen" className={navClass} aria-label="Resumen">
+                <BarChart3 size={18} aria-hidden="true" />
+                <span className="hidden lg:inline">Resumen</span>
+              </Link>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => void logout()}
+            aria-label="Salir"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-3 text-base font-semibold text-ink transition-colors hover:bg-zinc-100"
+          >
+            <LogOut size={18} aria-hidden="true" />
+            <span className="hidden lg:inline">Salir</span>
+          </button>
+        </nav>
       </div>
     </header>
   )

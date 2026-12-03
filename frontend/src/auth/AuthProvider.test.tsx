@@ -17,10 +17,9 @@ describe('expiración de sesión', () => {
   beforeEach(() => {
     fetchMock = vi.fn(async (url: string) => {
       if (url === '/api/auth/me') return json({ username: 'admin', role: 'ADMIN' })
-      if (url.startsWith('/api/appointments')) return json({ code: 'INTERNAL', message: 'Error' }, 500)
-      if (url.startsWith('/api/stats/summary')) {
-        const llamadas = fetchMock.mock.calls.filter(([u]) => String(u).startsWith('/api/stats/summary')).length
-        return llamadas === 1
+      if (url.startsWith('/api/appointments')) {
+        const llamadas = fetchMock.mock.calls.filter(([u]) => String(u).startsWith('/api/appointments')).length
+        return llamadas <= 2
           ? json({ code: 'INTERNAL', message: 'Error' }, 500)
           : json({ code: 'UNAUTHENTICATED', message: 'Necesitas iniciar sesión' }, 401)
       }

@@ -1,11 +1,11 @@
-import { CalendarDays, Check, ChevronDown, CircleAlert, Clock, Plus, UserRoundX, Wallet, X, type LucideIcon } from 'lucide-react'
+import { Check, ChevronDown, CircleAlert, Clock, Plus, UserRoundX, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { api } from '../api/client'
-import type { AppointmentResponse, AppointmentStatus, StatsSummary } from '../api/types'
+import type { AppointmentResponse, AppointmentStatus } from '../api/types'
 import { bogotaInstant, formatAssigned, formatShortDate, formatTime, isoInDays, isoOfInstant, todayIso, todayLabel } from '../lib/bogota'
 import { messageFor } from '../lib/messages'
-import { formatPrice, serviceVisual } from '../lib/services'
+import { serviceVisual } from '../lib/services'
 
 const STATUS: Record<AppointmentStatus, { label: string; icon: LucideIcon; className: string }> = {
   SCHEDULED: { label: 'Por atender', icon: Clock, className: 'bg-blue-50 text-blue-800 ring-blue-200' },
@@ -272,20 +272,6 @@ function AppointmentItem({ appointment, next, showDate, onChanged }: Appointment
   )
 }
 
-function Stat({ value, label, icon: Icon }: { value: string; label: string; icon: LucideIcon }) {
-  return (
-    <div className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white/80 px-5 py-4 shadow-sm backdrop-blur">
-      <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-cobalt">
-        <Icon size={22} />
-      </span>
-      <div>
-        <p className="text-3xl font-semibold tabular-nums text-ink">{value}</p>
-        <p className="text-base text-zinc-600">{label}</p>
-      </div>
-    </div>
-  )
-}
-
 function SectionHeading({ id, children }: { id: string; children: string }) {
   return (
     <h2 id={id} className="border-b-2 border-ink/10 pb-2 text-2xl font-semibold tracking-tight text-ink">
@@ -329,15 +315,13 @@ export function TodayPage() {
   )
   const [today, setToday] = useState<LoadState>({ status: 'loading' })
   const [upcoming, setUpcoming] = useState<LoadState>({ status: 'loading' })
-  const [summary, setSummary] = useState<StatsSummary | null>(null)
 
   useEffect(() => {
     let active = true
     Promise.allSettled([
       api.listAppointments({ date }),
       api.listAppointments({ from: isoInDays(1), to: isoInDays(14), status: 'SCHEDULED' }),
-      api.statsSummary({ period: 'DAY', date }),
-    ]).then(([todayResult, upcomingResult, statsResult]) => {
+    ]).then(([todayResult, upcomingResult]) => {
       if (!active) return
       setToday(
         todayResult.status === 'fulfilled'
@@ -349,7 +333,6 @@ export function TodayPage() {
           ? { status: 'ready', items: upcomingResult.value, loadedAt: Date.now() }
           : { status: 'error' },
       )
-      if (statsResult.status === 'fulfilled') setSummary(statsResult.value)
     })
     return () => {
       active = false
@@ -375,35 +358,13 @@ export function TodayPage() {
   return (
     <div className="flex min-h-[calc(100vh-4.25rem)] flex-col">
       <section className="aurora">
-        <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-10 sm:pt-14">
+        <div className="mx-auto w-full max-w-3xl px-5 pb-10 pt-10 sm:pt-14">
           <p className="text-base font-medium capitalize text-zinc-600">{label}</p>
           <h1 className="mt-1 text-5xl font-semibold tracking-tight text-ink sm:text-6xl">Hoy</h1>
-          <div className="mt-6 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat
-              value={summary ? String(summary.countByStatus.SCHEDULED ?? 0) : '—'}
-              label="por atender"
-              icon={Clock}
-            />
-            <Stat
-              value={summary ? String(summary.countByStatus.ATTENDED ?? 0) : '—'}
-              label="atendidas"
-              icon={Check}
-            />
-            <Stat
-              value={summary ? formatPrice(summary.earned) : '—'}
-              label="ganado hoy"
-              icon={Wallet}
-            />
-            <Stat
-              value={summary ? formatPrice(summary.projected) : '—'}
-              label="por cobrar"
-              icon={CalendarDays}
-            />
-          </div>
         </div>
       </section>
 
-      <main className="mx-auto -mt-10 flex w-full max-w-3xl flex-1 flex-col gap-8 px-5 pb-32">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-5 pb-32">
         {notice && (
           <p role="status" className="rounded-xl border border-blue-200 bg-white px-4 py-3 text-base font-medium text-cobalt-deep shadow-sm">
             {notice}

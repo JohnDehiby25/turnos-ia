@@ -7,7 +7,7 @@ Mínimo privilegio · validar toda entrada · no confiar en el cliente ni en el 
 - [x] Contraseña de la dueña con BCrypt; nunca en texto plano
 - [x] Autenticación (JWT de corta duración o sesión) con Spring Security; todos los `/api/**` protegidos salvo login
 - [x] Validación con `@Valid` en todos los DTOs; rechazar fechas pasadas, textos largos, IDs inexistentes
-- [x] Sin SQL concatenado (solo JPA / parámetros)
+- [x] Sin SQL concatenado (solo JPA / parámetros) → verificado: no hay SQL nativo ni `JdbcTemplate` en `src/main`
 - [x] CORS restringido al dominio del front (`ALLOWED_ORIGINS`)
 - [ ] Usuario de BD con permisos mínimos (no superusuario) en producción → pendiente de E4 (despliegue)
 - [x] Errores sin stack traces ni detalles internos al cliente
@@ -19,8 +19,10 @@ Mínimo privilegio · validar toda entrada · no confiar en el cliente ni en el 
 
 ## E2 — Frontend
 - [x] Token no expuesto en logs (la sesión es cookie `httpOnly`; el front no usa `console`, `localStorage` ni `sessionStorage`); manejo de expiración: un 401 fuera de `/api/auth/*` devuelve a `/login` (`AuthProvider.test.tsx`)
-- [x] React escapa por defecto: prohibido `dangerouslySetInnerHTML` con datos de usuario
-- [x] Rutas protegidas; no mostrar datos sin sesión (`RequireSession`, pruebas en `App.test.tsx`)
+- [x] React escapa por defecto: prohibido `dangerouslySetInnerHTML` con datos de usuario → verificado: cero usos de `innerHTML`/`dangerouslySetInnerHTML`/`document.write`/`eval`
+- [x] Rutas protegidas; no mostrar datos sin sesión (`RequireSession`, pruebas en `App.test.tsx`). Vista diaria (usuario) separada del panel de gestión: horario, disponibilidad, precios y resumen solo con rol ADMIN (`RequireAdmin`, enlaces ocultos y ruta bloqueada)
+- [x] Cabeceras de seguridad en toda respuesta (`SecurityHeadersFilter`): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store` (prueba en `SecurityIntegrationTest`)
+- [x] Formularios con límites de longitud en el front (`maxLength`) espejo de `@Size`/`@Digits` del backend; precios validados en cliente y servidor
 
 ## E3 — IA
 - [ ] El LLM solo ejecuta tools definidas, con parámetros validados por el `service` (nunca SQL ni código arbitrario)
