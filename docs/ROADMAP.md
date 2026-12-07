@@ -46,7 +46,7 @@ checklist de `SEGURIDAD.md` (etapa E1) completo. Demo: pedir turnos del 18/11/20
 **Puerta:** mi mamá puede ver y gestionar el día sin ayuda; tests de componentes clave en verde; checklist E2.
 
 ## E3 — IA
-- [ ] E3-T1 Capa `ai` con proveedor LLM intercambiable (interfaz + adaptador)
+- [x] E3-T1 Capa `ai` con proveedor LLM intercambiable (interfaz + adaptador)
 - [ ] E3-T2 Tools sobre los `service` (listar turnos, disponibilidad, crear, cancelar, estado, abrir día, ver precios, resumen de dinero)
 - [ ] E3-T3 `/api/chat` + confirmación antes de escribir + tests con LLM simulado (mock)
 - [ ] E3-T4 pgvector + `knowledge_chunk` + carga de FAQ + `search_knowledge`
