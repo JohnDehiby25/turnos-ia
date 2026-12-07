@@ -1,8 +1,8 @@
-import { BarChart3, Check, CircleAlert, Clock, UserRoundX, Wallet, X } from 'lucide-react'
+import { BarChart3, Check, ChevronRight, CircleAlert, Clock, UserRoundX, Wallet, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
-import type { StatsSummary } from '../api/types'
+import type { AppointmentStatus, StatsSummary } from '../api/types'
 import { todayIso } from '../lib/bogota'
 import { messageFor } from '../lib/messages'
 import { formatPrice } from '../lib/services'
@@ -15,22 +15,69 @@ const PERIOD_LABEL: Record<Period, string> = {
   MONTH: 'Mes',
 }
 
-function Card({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
-  return (
-    <div className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white px-5 py-4 shadow-sm">
+function detalleUrl(from: string, to: string, status: AppointmentStatus, label: string): string {
+  const params = new URLSearchParams({ from, to, status, label })
+  return `/resumen/detalle?${params.toString()}`
+}
+
+function Card({
+  icon,
+  label,
+  value,
+  to,
+}: {
+  icon: ReactNode
+  label: string
+  value: string
+  to?: string
+}) {
+  const content = (
+    <>
       <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-cobalt">
         {icon}
       </span>
-      <div className="min-w-0">
-        <p className="truncate text-2xl font-semibold tabular-nums text-ink">{value}</p>
-        <p className="text-base text-zinc-600">{label}</p>
-      </div>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-xl font-semibold leading-tight tabular-nums text-ink">{value}</span>
+        <span className="text-base text-zinc-600">{label}</span>
+      </span>
+      {to && <ChevronRight size={20} className="shrink-0 text-zinc-400" aria-hidden="true" />}
+    </>
+  )
+  if (to) {
+    return (
+      <Link
+        to={to}
+        className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white px-5 py-4 shadow-sm transition-colors hover:border-cobalt"
+      >
+        {content}
+      </Link>
+    )
+  }
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white px-5 py-4 shadow-sm">
+      {content}
+    </div>
+  )
+}
+
+function MoneyCard({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-zinc-200 bg-white px-5 py-4 shadow-sm">
+      <p className="flex items-center gap-2 text-base text-zinc-600">
+        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-cobalt">
+          {icon}
+        </span>
+        {label}
+      </p>
+      <p className="mt-2 break-words text-2xl font-semibold leading-tight tabular-nums text-ink">{value}</p>
     </div>
   )
 }
 
 export function ResumenPage() {
-  const [period, setPeriod] = useState<Period>('DAY')
+  // El período por defecto es "Mes": así el dinero de todas las citas recientes
+  // aparece de una, sin confundirse por la fecha de referencia.
+  const [period, setPeriod] = useState<Period>('MONTH')
   const [date, setDate] = useState(() => todayIso())
   const [summary, setSummary] = useState<StatsSummary | null>(null)
   const [loading, setLoading] = useState(true)
@@ -125,17 +172,37 @@ export function ResumenPage() {
               <p className="mt-6 text-base text-zinc-600">
                 {PERIOD_LABEL[period]}: {summary.from} al {summary.to}
               </p>
-              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Card icon={<Clock size={22} />} label="por atender" value={String(summary.countByStatus.SCHEDULED ?? 0)} />
-                <Card icon={<Check size={22} />} label="atendidas" value={String(summary.countByStatus.ATTENDED ?? 0)} />
-                <Card icon={<X size={22} />} label="canceladas" value={String(summary.countByStatus.CANCELLED ?? 0)} />
-                <Card icon={<UserRoundX size={22} />} label="no asistió" value={String(summary.countByStatus.NO_SHOW ?? 0)} />
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Card
+                  icon={<Clock size={22} />}
+                  label="por atender"
+                  value={String(summary.countByStatus.SCHEDULED ?? 0)}
+                  to={detalleUrl(summary.from, summary.to, 'SCHEDULED', 'Por atender')}
+                />
+                <Card
+                  icon={<Check size={22} />}
+                  label="atendidas"
+                  value={String(summary.countByStatus.ATTENDED ?? 0)}
+                  to={detalleUrl(summary.from, summary.to, 'ATTENDED', 'Atendidas')}
+                />
+                <Card
+                  icon={<X size={22} />}
+                  label="canceladas"
+                  value={String(summary.countByStatus.CANCELLED ?? 0)}
+                  to={detalleUrl(summary.from, summary.to, 'CANCELLED', 'Canceladas')}
+                />
+                <Card
+                  icon={<UserRoundX size={22} />}
+                  label="no asistió"
+                  value={String(summary.countByStatus.NO_SHOW ?? 0)}
+                  to={detalleUrl(summary.from, summary.to, 'NO_SHOW', 'No asistió')}
+                />
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Card icon={<Wallet size={22} />} label="ganado" value={formatPrice(summary.earned)} />
-                <Card icon={<Wallet size={22} />} label="por cobrar" value={formatPrice(summary.projected)} />
-                <Card icon={<CircleAlert size={22} />} label="no percibido" value={formatPrice(summary.notCollected)} />
-                <Card icon={<Wallet size={22} />} label="propinas" value={formatPrice(summary.tips)} />
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <MoneyCard icon={<Wallet size={18} />} label="ganado" value={formatPrice(summary.earned)} />
+                <MoneyCard icon={<Wallet size={18} />} label="por cobrar" value={formatPrice(summary.projected)} />
+                <MoneyCard icon={<CircleAlert size={18} />} label="no percibido" value={formatPrice(summary.notCollected)} />
+                <MoneyCard icon={<Wallet size={18} />} label="propinas" value={formatPrice(summary.tips)} />
               </div>
 
               {summary.topServices.length > 0 && (

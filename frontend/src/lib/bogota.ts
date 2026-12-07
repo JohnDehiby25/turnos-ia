@@ -30,6 +30,12 @@ export function isoInDays(days: number): string {
   return isoDateFormatter.format(date)
 }
 
+export function isoPlusDays(date: string, days: number): string {
+  const parsed = new Date(`${date}T12:00:00Z`)
+  parsed.setUTCDate(parsed.getUTCDate() + days)
+  return parsed.toISOString().slice(0, 10)
+}
+
 export function isoOfInstant(instant: string): string {
   return isoDateFormatter.format(new Date(instant))
 }

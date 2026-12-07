@@ -8,6 +8,7 @@ import { NewAppointmentPage } from './pages/NewAppointmentPage'
 import { DisponibilidadPage } from './pages/DisponibilidadPage'
 import { HorarioPage } from './pages/HorarioPage'
 import { PreciosPage } from './pages/PreciosPage'
+import { ResumenDetallePage } from './pages/ResumenDetallePage'
 import { ResumenPage } from './pages/ResumenPage'
 import { TodayPage } from './pages/TodayPage'
 
@@ -23,6 +24,7 @@ export function AppRoutes() {
           <Route path="/disponibilidad" element={<DisponibilidadPage />} />
           <Route path="/precios" element={<PreciosPage />} />
           <Route path="/resumen" element={<ResumenPage />} />
+          <Route path="/resumen/detalle" element={<ResumenDetallePage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

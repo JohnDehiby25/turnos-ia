@@ -1,4 +1,4 @@
-import { Check, ChevronDown, CircleAlert, Clock, Plus, UserRoundX, X, type LucideIcon } from 'lucide-react'
+import { ChevronDown, Plus, UserRoundX } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { api } from '../api/client'
@@ -6,31 +6,12 @@ import type { AppointmentResponse, AppointmentStatus } from '../api/types'
 import { bogotaInstant, formatAssigned, formatShortDate, formatTime, isoInDays, isoOfInstant, todayIso, todayLabel } from '../lib/bogota'
 import { messageFor } from '../lib/messages'
 import { serviceVisual } from '../lib/services'
-
-const STATUS: Record<AppointmentStatus, { label: string; icon: LucideIcon; className: string }> = {
-  SCHEDULED: { label: 'Por atender', icon: Clock, className: 'bg-blue-50 text-blue-800 ring-blue-200' },
-  ATTENDED: { label: 'Atendida', icon: Check, className: 'bg-green-50 text-green-800 ring-green-200' },
-  CANCELLED: { label: 'Cancelada', icon: X, className: 'bg-red-50 text-red-800 ring-red-200' },
-  NO_SHOW: { label: 'No asistió', icon: CircleAlert, className: 'bg-zinc-100 text-zinc-700 ring-zinc-300' },
-}
+import { StatusPill } from '../components/StatusPill'
 
 type LoadState =
   | { status: 'loading' }
   | { status: 'error' }
   | { status: 'ready'; items: AppointmentResponse[]; loadedAt: number }
-
-function StatusPill({ status }: { status: AppointmentStatus }) {
-  const config = STATUS[status]
-  const Icon = config.icon
-  return (
-    <span
-      className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold ring-1 ring-inset ${config.className}`}
-    >
-      <Icon size={16} strokeWidth={2.5} aria-hidden="true" />
-      {config.label}
-    </span>
-  )
-}
 
 function ServiceThumb({ name }: { name: string }) {
   const visual = serviceVisual(name)

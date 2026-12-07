@@ -33,6 +33,7 @@ function renderResumen() {
       <Routes>
         <Route path="/" element={<p>Pantalla Hoy</p>} />
         <Route path="/resumen" element={<ResumenPage />} />
+        <Route path="/resumen/detalle" element={<p>Pantalla detalle</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -92,10 +93,25 @@ describe('pantalla de resumen', () => {
     expect(api.statsSummary).toHaveBeenCalledWith(expect.objectContaining({ period: 'WEEK' }))
   })
 
+  it('abrirResumen_pideElMesPorDefecto', async () => {
+    renderResumen()
+    await screen.findByText('atendidas')
+
+    expect(api.statsSummary).toHaveBeenCalledWith(expect.objectContaining({ period: 'MONTH' }))
+  })
+
   it('errorAlCargar_avisa', async () => {
     vi.mocked(api.statsSummary).mockRejectedValue(new TypeError('Failed to fetch'))
     renderResumen()
 
     expect((await screen.findByRole('alert')).textContent).toContain('No hay conexión con el servidor')
+  })
+
+  it('tocarTarjetaDeEstado_abreLaVistaDetallada', async () => {
+    renderResumen()
+
+    fireEvent.click(await screen.findByRole('link', { name: /atendidas/ }))
+
+    expect(await screen.findByText('Pantalla detalle')).toBeTruthy()
   })
 })
