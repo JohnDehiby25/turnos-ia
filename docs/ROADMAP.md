@@ -39,8 +39,8 @@ checklist de `SEGURIDAD.md` (etapa E1) completo. Demo: pedir turnos del 18/11/20
 - [x] E2-T3 Pantalla "Hoy" (turnos con cliente, hora, tipo, estado, fecha de asignación)
 - [x] E2-T4 Crear / cancelar / marcar atendida
 - [x] E2-T5 Disponibilidad por rango de fechas
-- [ ] E2-T6 Ajustes: horario y apertura de domingos
-- [ ] E2-T7 PWA instalable + revisión de accesibilidad en 360px
+- [x] E2-T6 Ajustes: horario y apertura de domingos
+- [x] E2-T7 PWA instalable + revisión de accesibilidad en 360px
 - [x] E2-T8 Pantalla "Precios" (ver y editar)
 - [x] E2-T9 Pantalla "Resumen": día / semana / mes con citas por estado y dinero
 **Puerta:** mi mamá puede ver y gestionar el día sin ayuda; tests de componentes clave en verde; checklist E2.

@@ -97,11 +97,11 @@ export function DisponibilidadPage() {
   }
 
   return (
-    <main className="aurora min-h-[calc(100vh-4.25rem)] px-5 py-8 sm:py-12">
+    <main className="aurora min-h-[calc(100vh-4.5rem)] px-5 py-8 sm:py-12">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
         <Link
           to="/"
-          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-xl px-2 text-base font-semibold text-cobalt-deep transition-colors hover:bg-white/70"
+          className="inline-flex min-h-12 w-fit items-center gap-2 rounded-xl px-2 text-base font-semibold text-cobalt-deep transition-colors hover:bg-white/70"
         >
           <span aria-hidden="true">←</span>
           Volver a Hoy
@@ -178,7 +178,7 @@ export function DisponibilidadPage() {
                         key={slot.start}
                         type="button"
                         onClick={() => chooseSlot(slot)}
-                        className="min-h-11 rounded-xl border-2 border-zinc-300 bg-white px-3 text-base font-semibold text-ink transition-colors hover:border-cobalt hover:text-cobalt"
+                        className="min-h-12 rounded-xl border-2 border-zinc-300 bg-white px-3 text-base font-semibold text-ink transition-colors hover:border-cobalt hover:text-cobalt"
                       >
                         {bogotaHm(slot.start)}
                       </button>

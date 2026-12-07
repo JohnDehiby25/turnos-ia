@@ -191,11 +191,11 @@ export function NewAppointmentPage() {
   const selected = services?.find((item) => String(item.id) === values.serviceTypeId)
 
   return (
-    <main className="aurora min-h-[calc(100vh-4.25rem)] px-5 py-8 sm:py-12">
+    <main className="aurora min-h-[calc(100vh-4.5rem)] px-5 py-8 sm:py-12">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
         <Link
           to="/"
-          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-xl px-2 text-base font-semibold text-cobalt-deep transition-colors hover:bg-white/70"
+          className="inline-flex min-h-12 w-fit items-center gap-2 rounded-xl px-2 text-base font-semibold text-cobalt-deep transition-colors hover:bg-white/70"
         >
           <span aria-hidden="true">←</span>
           Volver a Hoy
@@ -363,7 +363,7 @@ export function NewAppointmentPage() {
                             key={slot.start}
                             type="button"
                             onClick={() => update('time', bogotaHm(slot.start))}
-                            className={`min-h-11 rounded-xl border-2 px-3 text-base font-semibold transition-colors ${
+                            className={`min-h-12 rounded-xl border-2 px-3 text-base font-semibold transition-colors ${
                               values.time === bogotaHm(slot.start)
                                 ? 'border-cobalt bg-cobalt text-white'
                                 : 'border-zinc-300 bg-white text-ink hover:border-cobalt hover:text-cobalt'

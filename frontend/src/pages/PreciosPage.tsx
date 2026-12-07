@@ -87,7 +87,7 @@ function Row({
                 setPrice(service.price === null ? '' : String(service.price))
                 setEditing(true)
               }}
-              className="min-h-11 rounded-xl border border-zinc-300 bg-white px-4 text-base font-semibold text-ink transition-colors hover:bg-zinc-100"
+              className="min-h-12 rounded-xl border border-zinc-300 bg-white px-4 text-base font-semibold text-ink transition-colors hover:bg-zinc-100"
             >
               Cambiar precio
             </button>
@@ -180,11 +180,11 @@ export function PreciosPage() {
   }
 
   return (
-    <main className="aurora min-h-[calc(100vh-4.25rem)] px-5 py-8 sm:py-12">
+    <main className="aurora min-h-[calc(100vh-4.5rem)] px-5 py-8 sm:py-12">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
         <Link
           to="/"
-          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-xl px-2 text-base font-semibold text-cobalt-deep transition-colors hover:bg-white/70"
+          className="inline-flex min-h-12 w-fit items-center gap-2 rounded-xl px-2 text-base font-semibold text-cobalt-deep transition-colors hover:bg-white/70"
         >
           <span aria-hidden="true">←</span>
           Volver a Hoy
@@ -214,7 +214,7 @@ export function PreciosPage() {
               <button
                 type="button"
                 onClick={() => setReload((n) => n + 1)}
-                className="min-h-11 rounded-xl bg-cobalt px-4 text-base font-semibold text-white transition-colors hover:bg-cobalt-deep"
+                className="min-h-12 rounded-xl bg-cobalt px-4 text-base font-semibold text-white transition-colors hover:bg-cobalt-deep"
               >
                 Intentar de nuevo
               </button>

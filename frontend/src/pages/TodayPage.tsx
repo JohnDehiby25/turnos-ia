@@ -202,7 +202,7 @@ function AppointmentItem({ appointment, next, showDate, onChanged }: Appointment
                     min={todayIso()}
                     value={newDate}
                     onChange={(event) => setNewDate(event.target.value)}
-                    className="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-base"
+                    className="min-h-12 rounded-lg border border-zinc-300 bg-white px-3 text-base"
                   />
                 </label>
                 <label className="flex flex-col gap-1 text-base font-semibold text-ink">
@@ -212,7 +212,7 @@ function AppointmentItem({ appointment, next, showDate, onChanged }: Appointment
                     step={900}
                     value={newTime}
                     onChange={(event) => setNewTime(event.target.value)}
-                    className="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-base"
+                    className="min-h-12 rounded-lg border border-zinc-300 bg-white px-3 text-base"
                   />
                 </label>
               </div>
@@ -356,7 +356,7 @@ export function TodayPage() {
       : undefined
 
   return (
-    <div className="flex min-h-[calc(100vh-4.25rem)] flex-col">
+    <div className="flex min-h-[calc(100vh-4.5rem)] flex-col">
       <section className="aurora">
         <div className="mx-auto w-full max-w-3xl px-5 pb-10 pt-10 sm:pt-14">
           <p className="text-base font-medium capitalize text-zinc-600">{label}</p>

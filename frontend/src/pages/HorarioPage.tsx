@@ -79,19 +79,19 @@ function DayEditor({ date, initial, onSaved, onClosed }: DayEditorProps) {
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1 text-base font-semibold text-ink">
           Abre
-          <input type="time" step={900} value={openTime} onChange={(e) => setOpenTime(e.target.value)} className="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-base" />
+          <input type="time" step={900} value={openTime} onChange={(e) => setOpenTime(e.target.value)} className="min-h-12 rounded-lg border border-zinc-300 bg-white px-3 text-base" />
         </label>
         <label className="flex flex-col gap-1 text-base font-semibold text-ink">
           Cierra
-          <input type="time" step={900} value={closeTime} onChange={(e) => setCloseTime(e.target.value)} className="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-base" />
+          <input type="time" step={900} value={closeTime} onChange={(e) => setCloseTime(e.target.value)} className="min-h-12 rounded-lg border border-zinc-300 bg-white px-3 text-base" />
         </label>
         <label className="flex flex-col gap-1 text-base font-semibold text-ink">
           Almuerzo desde (opcional)
-          <input type="time" step={900} value={lunchStart} onChange={(e) => setLunchStart(e.target.value)} className="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-base" />
+          <input type="time" step={900} value={lunchStart} onChange={(e) => setLunchStart(e.target.value)} className="min-h-12 rounded-lg border border-zinc-300 bg-white px-3 text-base" />
         </label>
         <label className="flex flex-col gap-1 text-base font-semibold text-ink">
           Almuerzo hasta (opcional)
-          <input type="time" step={900} value={lunchEnd} onChange={(e) => setLunchEnd(e.target.value)} className="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-base" />
+          <input type="time" step={900} value={lunchEnd} onChange={(e) => setLunchEnd(e.target.value)} className="min-h-12 rounded-lg border border-zinc-300 bg-white px-3 text-base" />
         </label>
       </div>
 
@@ -190,7 +190,7 @@ function DayCard({ date, initial, onChanged }: DayCardProps) {
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-base font-semibold text-ink transition-colors hover:bg-zinc-100"
+            className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-base font-semibold text-ink transition-colors hover:bg-zinc-100"
           >
             <Pencil size={16} aria-hidden="true" />
             {initial.open ? 'Cambiar horario' : 'Definir horario'}
@@ -200,7 +200,7 @@ function DayCard({ date, initial, onChanged }: DayCardProps) {
               type="button"
               disabled={busy}
               onClick={() => void clearDecision()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-base font-semibold text-zinc-600 transition-colors hover:bg-zinc-100 disabled:text-zinc-400"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-base font-semibold text-zinc-600 transition-colors hover:bg-zinc-100 disabled:text-zinc-400"
             >
               <Trash2 size={16} aria-hidden="true" />
               Quitar decisión
@@ -264,9 +264,9 @@ export function HorarioPage() {
   }
 
   return (
-    <main className="aurora min-h-[calc(100vh-4.25rem)] px-5 py-8 sm:py-12">
+    <main className="aurora min-h-[calc(100vh-4.5rem)] px-5 py-8 sm:py-12">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-        <Link to="/" className="inline-flex min-h-11 w-fit items-center gap-2 rounded-xl px-2 text-base font-semibold text-cobalt-deep transition-colors hover:bg-white/70">
+        <Link to="/" className="inline-flex min-h-12 w-fit items-center gap-2 rounded-xl px-2 text-base font-semibold text-cobalt-deep transition-colors hover:bg-white/70">
           <span aria-hidden="true">←</span>
           Volver a Hoy
         </Link>
@@ -285,7 +285,7 @@ export function HorarioPage() {
                 setLoading(true)
                 setOffset((value) => value - DAYS_SHOWN)
               }}
-              className="min-h-11 rounded-xl border border-zinc-300 bg-white px-4 text-base font-semibold text-ink transition-colors hover:bg-zinc-100 disabled:text-zinc-400"
+              className="min-h-12 rounded-xl border border-zinc-300 bg-white px-4 text-base font-semibold text-ink transition-colors hover:bg-zinc-100 disabled:text-zinc-400"
             >
               ← Anteriores
             </button>
@@ -295,7 +295,7 @@ export function HorarioPage() {
                 setLoading(true)
                 setOffset((value) => value + DAYS_SHOWN)
               }}
-              className="min-h-11 rounded-xl border border-zinc-300 bg-white px-4 text-base font-semibold text-ink transition-colors hover:bg-zinc-100"
+              className="min-h-12 rounded-xl border border-zinc-300 bg-white px-4 text-base font-semibold text-ink transition-colors hover:bg-zinc-100"
             >
               Siguientes →
             </button>

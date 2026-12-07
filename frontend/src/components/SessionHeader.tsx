@@ -6,7 +6,7 @@ export function SessionHeader({ username, role }: { username: string; role: stri
   const { logout } = useSession()
 
   const navClass =
-    'inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-base font-semibold text-cobalt-deep transition-colors hover:bg-blue-50'
+    'inline-flex min-h-12 items-center gap-2 rounded-xl px-2.5 text-base font-semibold text-cobalt-deep transition-colors hover:bg-blue-50 lg:px-3'
 
   return (
     <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/75 backdrop-blur-md">
@@ -18,7 +18,7 @@ export function SessionHeader({ username, role }: { username: string; role: stri
           >
             <Scissors size={20} strokeWidth={2.25} />
           </span>
-          <div className="min-w-0">
+          <div className="hidden min-w-0 md:block">
             <p className="text-lg font-semibold tracking-tight text-ink">Turnos IA</p>
             <p className="truncate text-sm text-zinc-600">{username}</p>
           </div>
@@ -53,7 +53,7 @@ export function SessionHeader({ username, role }: { username: string; role: stri
             type="button"
             onClick={() => void logout()}
             aria-label="Salir"
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-3 text-base font-semibold text-ink transition-colors hover:bg-zinc-100"
+            className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-2.5 text-base font-semibold text-ink transition-colors hover:bg-zinc-100 lg:px-3"
           >
             <LogOut size={18} aria-hidden="true" />
             <span className="hidden lg:inline">Salir</span>
