@@ -1,13 +1,28 @@
 package com.turnosia.ai;
 
+import java.util.List;
+
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.model.tool.ToolCallingManager;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.ai.tool.method.MethodToolCallbackProvider;
+import org.springframework.ai.tool.resolution.StaticToolCallbackResolver;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.util.StringUtils;
+
+import com.turnosia.ai.tools.CancelAppointmentTool;
+import com.turnosia.ai.tools.CreateAppointmentTool;
+import com.turnosia.ai.tools.GetAvailabilityTool;
+import com.turnosia.ai.tools.GetIncomeSummaryTool;
+import com.turnosia.ai.tools.ListAppointmentsTool;
+import com.turnosia.ai.tools.ListServicesTool;
+import com.turnosia.ai.tools.RescheduleAppointmentTool;
+import com.turnosia.ai.tools.SetAppointmentStatusTool;
+import com.turnosia.ai.tools.SetDayOpenTool;
 
 /**
  * Crea la capa de IA solo si hay proveedor configurado (LLM_API_KEY y LLM_MODEL).
@@ -29,11 +44,33 @@ public class AiConfig {
 	private static final String LLM_ENABLED = "'${LLM_API_KEY:}' != '' and '${LLM_MODEL:}' != ''";
 
 	@Bean
+	ToolCallingManager toolCallingManager(
+			ListAppointmentsTool listAppointments,
+			GetAvailabilityTool availability,
+			CreateAppointmentTool create,
+			CancelAppointmentTool cancel,
+			RescheduleAppointmentTool reschedule,
+			SetAppointmentStatusTool setStatus,
+			SetDayOpenTool setDayOpen,
+			ListServicesTool listServices,
+			GetIncomeSummaryTool incomeSummary) {
+		var callbacks = MethodToolCallbackProvider.builder()
+			.toolObjects(listAppointments, availability, create, cancel, reschedule, setStatus, setDayOpen,
+					listServices, incomeSummary)
+			.build()
+			.getToolCallbacks();
+		return ToolCallingManager.builder()
+			.toolCallbackResolver(new StaticToolCallbackResolver(List.of(callbacks)))
+			.build();
+	}
+
+	@Bean
 	@ConditionalOnExpression(LLM_ENABLED)
 	ChatModel chatModel(
 			@Value("${LLM_API_KEY}") String apiKey,
 			@Value("${LLM_BASE_URL:}") String baseUrl,
-			@Value("${LLM_MODEL}") String model) {
+			@Value("${LLM_MODEL}") String model,
+			ToolCallingManager toolCallingManager) {
 		var options = OpenAiChatOptions.builder()
 			.apiKey(apiKey)
 			.model(model)
@@ -42,7 +79,10 @@ public class AiConfig {
 		if (StringUtils.hasText(baseUrl)) {
 			options = options.baseUrl(baseUrl);
 		}
-		return OpenAiChatModel.builder().options(options.build()).build();
+		return OpenAiChatModel.builder()
+			.options(options.build())
+			.toolCallingManager(toolCallingManager)
+			.build();
 	}
 
 	@Bean
