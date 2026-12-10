@@ -34,6 +34,7 @@ function renderResumen() {
         <Route path="/" element={<p>Pantalla Hoy</p>} />
         <Route path="/resumen" element={<ResumenPage />} />
         <Route path="/resumen/detalle" element={<p>Pantalla detalle</p>} />
+        <Route path="/resumen/servicios" element={<p>Pantalla servicio</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -81,6 +82,17 @@ describe('pantalla de resumen', () => {
     expect(screen.getByText('3 veces')).toBeTruthy()
     expect(screen.getByText('Cepillado')).toBeTruthy()
     expect(screen.getByText('1 vez')).toBeTruthy()
+  })
+
+  it('tocarServicioMasPedido_abreElDetalleDelServicio', async () => {
+    vi.mocked(api.statsSummary).mockResolvedValue(
+      resumen({ topServices: [{ serviceName: 'Mechas', count: 3 }] }),
+    )
+    renderResumen()
+
+    fireEvent.click(await screen.findByRole('link', { name: /Mechas/ }))
+
+    expect(await screen.findByText('Pantalla servicio')).toBeTruthy()
   })
 
   it('cambiarPeriodo_vuelveAPedirElResumen', async () => {

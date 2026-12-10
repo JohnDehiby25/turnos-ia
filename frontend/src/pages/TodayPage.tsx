@@ -417,7 +417,7 @@ export function TodayPage() {
         <div className="mx-auto flex w-full max-w-3xl px-5 py-3">
           <Link
             to="/citas/nueva"
-            className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-cobalt text-lg font-semibold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-cobalt-deep"
+            className="btn-primary inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl text-lg font-semibold text-white shadow-lg shadow-blue-600/25"
           >
             <Plus size={22} strokeWidth={2.5} aria-hidden="true" />
             Nueva cita

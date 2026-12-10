@@ -82,7 +82,7 @@ export function RegistroPage() {
               </p>
               <Link
                 to="/login"
-                className="inline-flex min-h-12 items-center rounded-xl bg-cobalt px-6 text-lg font-semibold text-white transition-colors hover:bg-cobalt-deep"
+                className="btn-primary inline-flex min-h-12 items-center rounded-xl px-6 text-lg font-semibold text-white"
               >
                 Ir a entrar
               </Link>
@@ -163,7 +163,7 @@ export function RegistroPage() {
               <button
                 type="submit"
                 disabled={submitting || admins === null}
-                className="min-h-12 rounded-xl bg-cobalt px-6 text-lg font-semibold text-white shadow-md shadow-blue-600/25 transition-colors hover:bg-cobalt-deep disabled:bg-zinc-400 disabled:shadow-none"
+                className="btn-primary min-h-12 rounded-xl px-6 text-lg font-semibold text-white shadow-md shadow-blue-600/25 disabled:shadow-none"
               >
                 {submitting ? 'Guardando…' : 'Crear mi cuenta'}
               </button>

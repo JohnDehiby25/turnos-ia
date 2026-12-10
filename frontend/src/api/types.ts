@@ -78,6 +78,12 @@ export interface ServiceResponse {
   price: number | null
 }
 
+export interface CreateServicePayload {
+  name: string
+  durationMin: number
+  price: number | null
+}
+
 export interface UpdateServicePriceRequest {
   price: number | null
 }

@@ -19,6 +19,37 @@ body {
   font-feature-settings: "cv11", "ss01";
 }
 
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Botón principal con degradado animado y respuesta al tacto. */
+.btn-primary {
+  background-image: linear-gradient(120deg, #2563eb, #4f46e5, #1e3a8a, #2563eb);
+  background-size: 300% 100%;
+  animation: gradient-shift 8s ease infinite;
+  transition: filter 150ms ease, transform 100ms ease, box-shadow 150ms ease;
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+.btn-primary:active {
+  transform: scale(0.97);
+}
+.btn-primary:disabled {
+  animation: none;
+  filter: none;
+  transform: none;
+  background-image: none;
+  background-color: #a1a1aa;
+}
+
+@keyframes aurora-drift {
+  0%, 100% { background-position: 0% 0%, 100% 0%, 50% 100%, 100% 100%; }
+  50% { background-position: 100% 0%, 0% 0%, 50% 0%, 0% 100%; }
+}
+
 .aurora {
   background-color: #f4f7ff;
   background-image:
@@ -26,6 +57,8 @@ body {
     radial-gradient(50% 50% at 96% 6%, rgb(14 165 233 / 0.26), transparent 60%),
     radial-gradient(60% 55% at 50% 100%, rgb(30 58 138 / 0.22), transparent 65%),
     radial-gradient(40% 40% at 80% 60%, rgb(147 197 253 / 0.25), transparent 70%);
+  background-size: 180% 180%;
+  animation: aurora-drift 24s ease-in-out infinite;
 }
 
 :focus-visible {

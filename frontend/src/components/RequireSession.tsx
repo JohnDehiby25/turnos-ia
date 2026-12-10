@@ -20,7 +20,9 @@ export function RequireSession() {
   return (
     <div className="min-h-screen bg-zinc-50">
       <SessionHeader username={session.user.username} role={session.user.role} />
-      <Outlet />
+      <div className="lg:pl-64">
+        <Outlet />
+      </div>
     </div>
   )
 }

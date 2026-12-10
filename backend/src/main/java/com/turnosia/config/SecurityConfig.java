@@ -100,6 +100,7 @@ public class SecurityConfig {
 								"/api/public/**", "/api/register/**", "/oauth2/authorization/**",
 								"/login/oauth2/**").permitAll()
 						.requestMatchers(HttpMethod.PUT, "/api/services/**").hasRole("ADMIN")
+						.requestMatchers(HttpMethod.POST, "/api/services").hasRole("ADMIN")
 						.requestMatchers("/api/stats/**", "/api/users/**").hasRole("ADMIN")
 						.anyRequest().authenticated())
 				.exceptionHandling(handling -> handling

@@ -1,6 +1,7 @@
 import { BarChart3, Check, ChevronRight, CircleAlert, Clock, UserRoundX, Wallet, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { motion } from 'motion/react'
 import { api } from '../api/client'
 import type { AppointmentStatus, StatsSummary } from '../api/types'
 import { todayIso } from '../lib/bogota'
@@ -210,15 +211,42 @@ export function ResumenPage() {
                   <h2 className="border-b-2 border-ink/10 pb-2 text-2xl font-semibold tracking-tight text-ink">
                     Servicios más pedidos
                   </h2>
-                  <ol className="mt-3 divide-y divide-zinc-200 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
-                    {summary.topServices.map((service) => (
-                      <li key={service.serviceName} className="flex items-center justify-between px-5 py-3">
-                        <span className="text-lg font-medium text-ink">{service.serviceName}</span>
-                        <span className="rounded-full bg-blue-50 px-3 py-1 text-base font-semibold text-blue-800">
-                          {service.count} {service.count === 1 ? 'vez' : 'veces'}
-                        </span>
-                      </li>
-                    ))}
+                  <p className="mt-2 text-base text-zinc-600">
+                    Toca un servicio para ver sus citas con clientas y precios.
+                  </p>
+                  <ol className="mt-3 flex flex-col gap-3">
+                    {summary.topServices.map((service) => {
+                      const max = Math.max(...summary.topServices.map((item) => item.count), 1)
+                      const width = Math.round((service.count / max) * 100)
+                      return (
+                        <li key={service.serviceName}>
+                          <Link
+                            to={`/resumen/servicios?from=${summary.from}&to=${summary.to}&service=${encodeURIComponent(service.serviceName)}`}
+                            className="group flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-4 shadow-sm transition-colors hover:border-cobalt sm:gap-4 sm:px-5"
+                          >
+                            <span className="w-32 shrink-0 truncate text-lg font-medium text-ink sm:w-48">
+                              {service.serviceName}
+                            </span>
+                            <span className="relative h-4 min-w-0 flex-1 overflow-hidden rounded-full bg-mist" aria-hidden="true">
+                              <motion.span
+                                initial={{ width: 0 }}
+                                animate={{ width: `${width}%` }}
+                                transition={{ duration: 0.7, ease: 'easeOut' }}
+                                className="absolute inset-y-0 left-0 rounded-full bg-linear-to-r from-cobalt to-blue-400 group-hover:from-cobalt-deep group-hover:to-cobalt"
+                              />
+                            </span>
+                            <span className="shrink-0 text-right text-lg font-semibold tabular-nums text-ink group-hover:text-cobalt">
+                              {service.count} {service.count === 1 ? 'vez' : 'veces'}
+                            </span>
+                            <ChevronRight
+                              size={20}
+                              className="shrink-0 text-zinc-400 transition-transform group-hover:translate-x-0.5"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        </li>
+                      )
+                    })}
                   </ol>
                 </section>
               )}

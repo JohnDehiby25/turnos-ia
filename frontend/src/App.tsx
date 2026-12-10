@@ -11,6 +11,7 @@ import { PreciosPage } from './pages/PreciosPage'
 import { RegistroPage } from './pages/RegistroPage'
 import { ResumenDetallePage } from './pages/ResumenDetallePage'
 import { ResumenPage } from './pages/ResumenPage'
+import { ResumenServicioPage } from './pages/ResumenServicioPage'
 import { TodayPage } from './pages/TodayPage'
 import { UsuariosPage } from './pages/UsuariosPage'
 
@@ -28,6 +29,7 @@ export function AppRoutes() {
           <Route path="/precios" element={<PreciosPage />} />
           <Route path="/resumen" element={<ResumenPage />} />
           <Route path="/resumen/detalle" element={<ResumenDetallePage />} />
+          <Route path="/resumen/servicios" element={<ResumenServicioPage />} />
           <Route path="/usuarios" element={<UsuariosPage />} />
         </Route>
       </Route>

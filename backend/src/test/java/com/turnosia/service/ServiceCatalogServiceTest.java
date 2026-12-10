@@ -64,4 +64,48 @@ class ServiceCatalogServiceTest {
 				.isInstanceOfSatisfying(BusinessRuleException.class,
 						e -> assertThat(e.getCode()).isEqualTo("SERVICE_NOT_FOUND"));
 	}
+
+	@Test
+	void create_datosValidos_guardaElServicioActivo() {
+		when(serviceTypeRepository.existsByNameIgnoreCase("Keratina")).thenReturn(false);
+		when(serviceTypeRepository.save(org.mockito.ArgumentMatchers.any(ServiceType.class)))
+			.thenAnswer(invocation -> invocation.getArgument(0));
+
+		ServiceType created = serviceCatalogService.create("Keratina", 120, null);
+
+		assertThat(created.getName()).isEqualTo("Keratina");
+		assertThat(created.getDurationMin()).isEqualTo(120);
+		assertThat(created.getPrice()).isNull();
+		assertThat(created.isActive()).isTrue();
+	}
+
+	@Test
+	void create_nombreDuplicadoSinDistinguirMayusculas_lanzaServiceNameTaken() {
+		when(serviceTypeRepository.existsByNameIgnoreCase("keratina")).thenReturn(true);
+
+		assertThatThrownBy(() -> serviceCatalogService.create(" keratina ", 120, null))
+			.isInstanceOfSatisfying(BusinessRuleException.class,
+					e -> assertThat(e.getCode()).isEqualTo("SERVICE_NAME_TAKEN"));
+	}
+
+	@Test
+	void create_sinNombre_lanzaServiceNameRequired() {
+		assertThatThrownBy(() -> serviceCatalogService.create("   ", 120, null))
+			.isInstanceOfSatisfying(BusinessRuleException.class,
+					e -> assertThat(e.getCode()).isEqualTo("SERVICE_NAME_REQUIRED"));
+	}
+
+	@Test
+	void create_duracionInvalida_lanzaServiceDurationInvalid() {
+		assertThatThrownBy(() -> serviceCatalogService.create("Keratina", 0, null))
+			.isInstanceOfSatisfying(BusinessRuleException.class,
+					e -> assertThat(e.getCode()).isEqualTo("SERVICE_DURATION_INVALID"));
+	}
+
+	@Test
+	void create_precioNegativo_lanzaServicePriceInvalid() {
+		assertThatThrownBy(() -> serviceCatalogService.create("Keratina", 120, new BigDecimal("-1")))
+			.isInstanceOfSatisfying(BusinessRuleException.class,
+					e -> assertThat(e.getCode()).isEqualTo("SERVICE_PRICE_INVALID"));
+	}
 }

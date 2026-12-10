@@ -9,4 +9,6 @@ import com.turnosia.domain.ServiceType;
 public interface ServiceTypeRepository extends JpaRepository<ServiceType, Long> {
 
 	List<ServiceType> findAllByActiveTrueOrderByNameAsc();
+
+	boolean existsByNameIgnoreCase(String name);
 }

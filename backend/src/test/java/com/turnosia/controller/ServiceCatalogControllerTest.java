@@ -1,9 +1,11 @@
 package com.turnosia.controller;
 
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -70,5 +72,44 @@ class ServiceCatalogControllerTest {
 				.content("{\"price\":10}"))
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.code").value("SERVICE_NOT_FOUND"));
+	}
+
+	@Test
+	void create_validRequest_returns201WithService() throws Exception {
+		when(serviceCatalogService.create(eq("Keratina"), eq(120), isNull()))
+				.thenReturn(new ServiceType("Keratina", 120, null));
+
+		mockMvc.perform(post("/api/services").contentType(APPLICATION_JSON)
+				.content("{\"name\":\"Keratina\",\"durationMin\":120}"))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.name").value("Keratina"))
+				.andExpect(jsonPath("$.durationMin").value(120))
+				.andExpect(jsonPath("$.price").doesNotExist());
+	}
+
+	@Test
+	void create_sinNombre_returns400Validation() throws Exception {
+		mockMvc.perform(post("/api/services").contentType(APPLICATION_JSON)
+				.content("{\"name\":\"\",\"durationMin\":120}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+	}
+
+	@Test
+	void create_sinDuracion_returns400Validation() throws Exception {
+		mockMvc.perform(post("/api/services").contentType(APPLICATION_JSON)
+				.content("{\"name\":\"Keratina\"}"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void create_nombreDuplicado_returns409() throws Exception {
+		when(serviceCatalogService.create(eq("Keratina"), eq(120), isNull()))
+				.thenThrow(new BusinessRuleException("SERVICE_NAME_TAKEN", "Ya existe un servicio con ese nombre"));
+
+		mockMvc.perform(post("/api/services").contentType(APPLICATION_JSON)
+				.content("{\"name\":\"Keratina\",\"durationMin\":120}"))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code").value("SERVICE_NAME_TAKEN"));
 	}
 }

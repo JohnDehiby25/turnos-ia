@@ -427,7 +427,7 @@ export function NewAppointmentPage() {
                 <button
                   type="submit"
                   disabled={submitting || services.length === 0}
-                  className="min-h-12 rounded-xl bg-cobalt px-6 text-base font-semibold text-white shadow-md shadow-blue-600/25 transition-colors hover:bg-cobalt-deep disabled:bg-zinc-400 disabled:shadow-none"
+                  className="btn-primary min-h-12 rounded-xl px-6 text-base font-semibold text-white shadow-md shadow-blue-600/25 disabled:shadow-none"
                 >
                   {submitting ? 'Guardando…' : 'Guardar cita'}
                 </button>

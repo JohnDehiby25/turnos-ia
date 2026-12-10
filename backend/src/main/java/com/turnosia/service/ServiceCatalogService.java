@@ -31,4 +31,25 @@ public class ServiceCatalogService {
 		service.changePrice(price);
 		return service;
 	}
+
+	/** Crea un servicio nuevo. Precio NULL = "por confirmar" (se define por caso). */
+	@Transactional
+	public ServiceType create(String name, Integer durationMin, BigDecimal price) {
+		String cleanName = name == null ? "" : name.trim();
+		if (cleanName.isEmpty() || cleanName.length() > 120) {
+			throw new BusinessRuleException("SERVICE_NAME_REQUIRED",
+					"Escribe el nombre del servicio (máx. 120 letras)");
+		}
+		if (durationMin == null || durationMin < 1 || durationMin > 1440) {
+			throw new BusinessRuleException("SERVICE_DURATION_INVALID",
+					"La duración debe estar entre 1 y 1440 minutos");
+		}
+		if (price != null && price.signum() < 0) {
+			throw new BusinessRuleException("SERVICE_PRICE_INVALID", "El precio no puede ser negativo");
+		}
+		if (serviceTypeRepository.existsByNameIgnoreCase(cleanName)) {
+			throw new BusinessRuleException("SERVICE_NAME_TAKEN", "Ya existe un servicio con ese nombre");
+		}
+		return serviceTypeRepository.save(new ServiceType(cleanName, durationMin, price));
+	}
 }

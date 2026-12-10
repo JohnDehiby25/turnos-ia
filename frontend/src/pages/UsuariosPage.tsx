@@ -145,7 +145,7 @@ export function UsuariosPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-12 w-fit rounded-xl bg-cobalt px-6 text-base font-semibold text-white transition-colors hover:bg-cobalt-deep disabled:bg-zinc-400"
+              className="btn-primary min-h-12 w-fit rounded-xl px-6 text-base font-semibold text-white"
             >
               {submitting ? 'Guardando…' : 'Crear cuenta'}
             </button>

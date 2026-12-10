@@ -6,6 +6,8 @@ import type { ServiceResponse } from '../api/types'
 import { messageFor } from '../lib/messages'
 import { formatPrice, serviceVisual } from '../lib/services'
 
+const labelClass = 'text-base font-semibold text-ink'
+
 function Row({
   service,
   onSaved,
@@ -155,6 +157,11 @@ export function PreciosPage() {
   const [failed, setFailed] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
+  const [name, setName] = useState('')
+  const [durationMin, setDurationMin] = useState('')
+  const [price, setPrice] = useState('')
+  const [problems, setProblems] = useState<string[]>([])
+  const [creating, setCreating] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -177,6 +184,39 @@ export function PreciosPage() {
   function onSaved(message: string) {
     setNotice(message)
     setReload((n) => n + 1)
+  }
+
+  async function handleCreate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const found: string[] = []
+    const minutes = Number(durationMin)
+    if (!name.trim()) found.push('Escribe el nombre del servicio.')
+    if (!durationMin.trim() || !Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
+      found.push('La duración debe ser un número de minutos entre 1 y 1440.')
+    }
+    const parsedPrice = price.trim() === '' ? null : Number(price)
+    if (parsedPrice !== null && (!Number.isInteger(parsedPrice) || parsedPrice < 0)) {
+      found.push('El precio debe ser un número entero en pesos (o déjalo vacío para "por confirmar").')
+    }
+    if (found.length > 0) {
+      setProblems(found)
+      return
+    }
+    setCreating(true)
+    setProblems([])
+    setNotice(null)
+    try {
+      await api.createService({ name: name.trim(), durationMin: minutes, price: parsedPrice })
+      setNotice(`Servicio "${name.trim()}" creado. Ya aparece en Nueva cita.`)
+      setName('')
+      setDurationMin('')
+      setPrice('')
+      setReload((n) => n + 1)
+    } catch (caught) {
+      setProblems([messageFor(caught)])
+    } finally {
+      setCreating(false)
+    }
   }
 
   return (
@@ -204,6 +244,82 @@ export function PreciosPage() {
               {notice}
             </p>
           )}
+
+          <form
+            onSubmit={handleCreate}
+            noValidate
+            className="mt-6 flex flex-col gap-4 rounded-2xl border border-blue-200 bg-blue-50/60 p-5"
+          >
+            <h2 className="text-xl font-semibold text-ink">Nuevo servicio</h2>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="flex flex-col gap-2">
+                <label htmlFor="service-name" className={labelClass}>
+                  Nombre
+                </label>
+                <input
+                  id="service-name"
+                  maxLength={120}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  className="min-h-12 w-full rounded-xl border border-zinc-300 bg-white px-4 text-lg text-ink outline-none transition-colors focus:border-cobalt focus:ring-4 focus:ring-blue-100"
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <label htmlFor="service-duration" className={labelClass}>
+                  Duración (min)
+                </label>
+                <input
+                  id="service-duration"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={1440}
+                  step={5}
+                  value={durationMin}
+                  onChange={(event) => setDurationMin(event.target.value)}
+                  className="min-h-12 w-full rounded-xl border border-zinc-300 bg-white px-4 text-lg text-ink outline-none transition-colors focus:border-cobalt focus:ring-4 focus:ring-blue-100"
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <label htmlFor="service-price" className={labelClass}>
+                  Precio (opcional)
+                </label>
+                <input
+                  id="service-price"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  step={1000}
+                  value={price}
+                  onChange={(event) => setPrice(event.target.value)}
+                  aria-describedby="service-price-hint"
+                  className="min-h-12 w-full rounded-xl border border-zinc-300 bg-white px-4 text-lg text-ink outline-none transition-colors focus:border-cobalt focus:ring-4 focus:ring-blue-100"
+                />
+                <p id="service-price-hint" className="text-base text-zinc-600">
+                  Vacío = precio "por confirmar".
+                </p>
+              </div>
+            </div>
+
+            {problems.length > 0 && (
+              <div role="alert" className="flex gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-base font-medium text-red-900">
+                <CircleAlert size={22} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <div className="flex flex-col gap-1">
+                  {problems.map((problem) => (
+                    <p key={problem}>{problem}</p>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={creating}
+              className="btn-primary min-h-12 w-fit rounded-xl px-6 text-base font-semibold text-white"
+            >
+              {creating ? 'Creando…' : 'Crear servicio'}
+            </button>
+          </form>
 
           {failed && (
             <div className="mt-4 flex flex-col items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">

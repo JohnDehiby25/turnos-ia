@@ -112,7 +112,7 @@ describe('panel de sesión', () => {
     vi.mocked(api.logout).mockResolvedValue(undefined)
     renderApp('/')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Salir' }))
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Salir' }))[0])
 
     expect(await screen.findByRole('button', { name: 'Entrar' })).toBeTruthy()
     expect(api.logout).toHaveBeenCalledTimes(1)
@@ -123,7 +123,7 @@ describe('panel de sesión', () => {
     vi.mocked(api.logout).mockRejectedValue(new TypeError('Failed to fetch'))
     renderApp('/')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Salir' }))
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Salir' }))[0])
 
     expect(await screen.findByRole('button', { name: 'Entrar' })).toBeTruthy()
   })
@@ -133,9 +133,9 @@ describe('panel de sesión', () => {
     renderApp('/')
 
     expect(await screen.findByRole('heading', { name: 'Hoy' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Precios' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Resumen' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Horario' })).toBeTruthy()
+    expect(screen.getAllByRole('link', { name: 'Precios' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('link', { name: 'Resumen' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('link', { name: 'Horario' }).length).toBeGreaterThan(0)
   })
 
   it('rolUsuario_noVeEnlacesDeGestion', async () => {

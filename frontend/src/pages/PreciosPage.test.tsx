@@ -9,7 +9,7 @@ vi.mock('../api/client', async () => {
   const actual = await vi.importActual<typeof import('../api/client')>('../api/client')
   return {
     ...actual,
-    api: { listServices: vi.fn(), updateServicePrice: vi.fn() },
+    api: { listServices: vi.fn(), updateServicePrice: vi.fn(), createService: vi.fn() },
   }
 })
 
@@ -87,5 +87,58 @@ describe('pantalla de precios', () => {
 
     expect((await screen.findByRole('alert')).textContent).toContain('No pudimos cargar los servicios')
     expect(screen.getByRole('button', { name: 'Intentar de nuevo' })).toBeTruthy()
+  })
+
+  it('crearServicio_conPrecio_llamaLaApiYRefresca', async () => {
+    vi.mocked(api.createService).mockResolvedValue({ id: 3, name: 'Keratina', durationMin: 120, price: 90000 })
+    renderPrecios()
+    await screen.findByText('Mechas')
+
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Keratina' } })
+    fireEvent.change(screen.getByLabelText('Duración (min)'), { target: { value: '120' } })
+    fireEvent.change(screen.getByLabelText('Precio (opcional)'), { target: { value: '90000' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Crear servicio' }))
+
+    expect(await screen.findByText(/Keratina" creado/)).toBeTruthy()
+    expect(api.createService).toHaveBeenCalledWith({ name: 'Keratina', durationMin: 120, price: 90000 })
+    expect(api.listServices).toHaveBeenCalledTimes(2)
+  })
+
+  it('crearServicio_sinPrecio_enviaNullComoPorConfirmar', async () => {
+    vi.mocked(api.createService).mockResolvedValue({ id: 3, name: 'Keratina', durationMin: 120, price: null })
+    renderPrecios()
+    await screen.findByText('Mechas')
+
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Keratina' } })
+    fireEvent.change(screen.getByLabelText('Duración (min)'), { target: { value: '120' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Crear servicio' }))
+
+    expect(await screen.findByText(/Keratina" creado/)).toBeTruthy()
+    expect(api.createService).toHaveBeenCalledWith({ name: 'Keratina', durationMin: 120, price: null })
+  })
+
+  it('crearServicio_sinNombre_avisaYNoLlamaLaApi', async () => {
+    renderPrecios()
+    await screen.findByText('Mechas')
+
+    fireEvent.change(screen.getByLabelText('Duración (min)'), { target: { value: '120' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Crear servicio' }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain('nombre del servicio')
+    expect(api.createService).not.toHaveBeenCalled()
+  })
+
+  it('crearServicio_nombreDuplicado_muestraElErrorDelServidor', async () => {
+    vi.mocked(api.createService).mockRejectedValue(
+      new (await import('../api/client')).ApiError(409, 'SERVICE_NAME_TAKEN', 'Ya existe un servicio con ese nombre'),
+    )
+    renderPrecios()
+    await screen.findByText('Mechas')
+
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Mechas' } })
+    fireEvent.change(screen.getByLabelText('Duración (min)'), { target: { value: '120' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Crear servicio' }))
+
+    expect(await screen.findByText(/Ya existe un servicio/)).toBeTruthy()
   })
 })

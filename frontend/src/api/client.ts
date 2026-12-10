@@ -4,6 +4,7 @@ import type {
   AppointmentStatus,
   ChangeStatusRequest,
   CreateAppointmentRequest,
+  CreateServicePayload,
   CreateUserPayload,
   DayScheduleRequest,
   DayScheduleResponse,
@@ -130,6 +131,7 @@ export const api = {
   deleteDaySchedule: (date: string) => request<void>('DELETE', `/api/schedule/days/${date}`),
 
   listServices: () => request<ServiceResponse[]>('GET', '/api/services'),
+  createService: (body: CreateServicePayload) => request<ServiceResponse>('POST', '/api/services', body),
   updateServicePrice: (id: number, body: UpdateServicePriceRequest) =>
     request<ServiceResponse>('PUT', `/api/services/${id}/price`, body),
 
