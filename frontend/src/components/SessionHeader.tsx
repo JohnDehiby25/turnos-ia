@@ -1,4 +1,4 @@
-import { BarChart3, CalendarClock, CalendarDays, Home, LogOut, Scissors, Tag } from 'lucide-react'
+import { BarChart3, CalendarClock, CalendarDays, Home, LogOut, Scissors, Tag, UserRoundPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useSession } from '../auth/session'
 
@@ -6,7 +6,7 @@ export function SessionHeader({ username, role }: { username: string; role: stri
   const { logout } = useSession()
 
   const navClass =
-    'inline-flex min-h-12 items-center gap-2 rounded-xl px-2.5 text-base font-semibold text-cobalt-deep transition-colors hover:bg-blue-50 lg:px-3'
+    'inline-flex min-h-12 items-center gap-2 rounded-xl px-2 text-base font-semibold text-cobalt-deep transition-colors hover:bg-blue-50 lg:px-3'
 
   return (
     <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/75 backdrop-blur-md">
@@ -47,13 +47,17 @@ export function SessionHeader({ username, role }: { username: string; role: stri
                 <BarChart3 size={18} aria-hidden="true" />
                 <span className="hidden lg:inline">Resumen</span>
               </Link>
+              <Link to="/usuarios" className={navClass} aria-label="Usuarios">
+                <UserRoundPlus size={18} aria-hidden="true" />
+                <span className="hidden lg:inline">Usuarios</span>
+              </Link>
             </>
           )}
           <button
             type="button"
             onClick={() => void logout()}
             aria-label="Salir"
-            className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-2.5 text-base font-semibold text-ink transition-colors hover:bg-zinc-100 lg:px-3"
+            className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-2 text-base font-semibold text-ink transition-colors hover:bg-zinc-100 lg:px-3"
           >
             <LogOut size={18} aria-hidden="true" />
             <span className="hidden lg:inline">Salir</span>

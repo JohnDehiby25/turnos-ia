@@ -3,6 +3,7 @@ package com.turnosia.config;
 import java.io.IOException;
 import java.util.List;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -19,6 +20,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
@@ -29,6 +31,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.turnosia.repository.AppUserRepository;
+import com.turnosia.security.GoogleLoginSuccessHandler;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -45,7 +48,8 @@ public class SecurityConfig {
 	UserDetailsService userDetailsService(AppUserRepository appUserRepository) {
 		return username -> appUserRepository.findByUsername(username)
 				.map(user -> User.withUsername(user.getUsername())
-						.password(user.getPasswordHash())
+						// Cuentas solo-Google no tienen hash: la entrada por contraseña queda bloqueada.
+						.password(user.getPasswordHash() == null ? "" : user.getPasswordHash())
 						.roles(user.getRole())
 						.build())
 				.orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
@@ -78,7 +82,9 @@ public class SecurityConfig {
 
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository securityContextRepository,
-			CorsConfigurationSource corsConfigurationSource) throws Exception {
+			CorsConfigurationSource corsConfigurationSource,
+			ObjectProvider<ClientRegistrationRepository> clientRegistrations,
+			GoogleLoginSuccessHandler googleLoginSuccessHandler) throws Exception {
 		CsrfTokenRequestAttributeHandler csrfRequestHandler = new CsrfTokenRequestAttributeHandler();
 		csrfRequestHandler.setCsrfRequestAttributeName(null);
 
@@ -90,9 +96,11 @@ public class SecurityConfig {
 				.securityContext(context -> context.securityContextRepository(securityContextRepository))
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
 				.authorizeHttpRequests(requests -> requests
-						.requestMatchers("/api/auth/login", "/api/auth/csrf").permitAll()
+						.requestMatchers("/api/auth/login", "/api/auth/csrf", "/api/auth/google-enabled",
+								"/api/public/**", "/api/register/**", "/oauth2/authorization/**",
+								"/login/oauth2/**").permitAll()
 						.requestMatchers(HttpMethod.PUT, "/api/services/**").hasRole("ADMIN")
-						.requestMatchers("/api/stats/**").hasRole("ADMIN")
+						.requestMatchers("/api/stats/**", "/api/users/**").hasRole("ADMIN")
 						.anyRequest().authenticated())
 				.exceptionHandling(handling -> handling
 						.authenticationEntryPoint((request, response, exception) ->
@@ -104,6 +112,13 @@ public class SecurityConfig {
 				.formLogin(form -> form.disable())
 				.httpBasic(basic -> basic.disable())
 				.logout(logout -> logout.disable());
+
+		// Login con Google solo si hay cliente OAuth configurado (GOOGLE_CLIENT_ID/SECRET).
+		if (clientRegistrations.getIfAvailable() != null) {
+			http.oauth2Login(oauth2 -> oauth2
+					.successHandler(googleLoginSuccessHandler)
+					.failureUrl("/login?error=google"));
+		}
 
 		return http.build();
 	}

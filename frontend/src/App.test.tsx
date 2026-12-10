@@ -13,6 +13,7 @@ vi.mock('./api/client', async () => {
       me: vi.fn(),
       login: vi.fn(),
       logout: vi.fn(),
+      googleEnabled: vi.fn(),
       listAppointments: vi.fn(),
       changeAppointmentStatus: vi.fn(),
       rescheduleAppointment: vi.fn(),
@@ -37,6 +38,7 @@ function renderApp(path: string) {
 describe('panel de sesión', () => {
   beforeEach(() => {
     vi.mocked(api.me).mockRejectedValue(new ApiError(401, 'UNAUTHENTICATED', 'Necesitas iniciar sesión'))
+    vi.mocked(api.googleEnabled).mockResolvedValue({ enabled: false })
     vi.mocked(api.listAppointments).mockResolvedValue([])
     vi.mocked(api.statsSummary).mockResolvedValue({
       from: '',

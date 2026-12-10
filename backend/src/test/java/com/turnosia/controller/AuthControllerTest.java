@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.turnosia.config.SecurityConfig;
 import com.turnosia.repository.AppUserRepository;
+import com.turnosia.security.GoogleLoginSuccessHandler;
 import com.turnosia.service.AuthService;
 import com.turnosia.service.BusinessRuleException;
 
@@ -35,6 +36,9 @@ class AuthControllerTest {
 
 	@MockitoBean
 	private AuthService authService;
+
+	@MockitoBean
+	private GoogleLoginSuccessHandler googleLoginSuccessHandler;
 
 	@MockitoBean
 	private AppUserRepository appUserRepository;

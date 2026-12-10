@@ -1,16 +1,20 @@
 import type {
+  AdminOption,
   AppointmentResponse,
   AppointmentStatus,
   ChangeStatusRequest,
   CreateAppointmentRequest,
+  CreateUserPayload,
   DayScheduleRequest,
   DayScheduleResponse,
   ErrorResponse,
   FreeSlotResponse,
+  RegisterUserPayload,
   RescheduleAppointmentRequest,
   ServiceResponse,
   StatsSummary,
   UpdateServicePriceRequest,
+  UserInfo,
   UserResponse,
 } from './types'
 
@@ -100,6 +104,12 @@ export const api = {
     request<UserResponse>('POST', '/api/auth/login', { username, password }),
   logout: () => request<void>('POST', '/api/auth/logout'),
   me: () => request<UserResponse>('GET', '/api/auth/me'),
+  googleEnabled: () => request<{ enabled: boolean }>('GET', '/api/auth/google-enabled'),
+
+  listUsers: () => request<UserInfo[]>('GET', '/api/users'),
+  createUser: (body: CreateUserPayload) => request<UserInfo>('POST', '/api/users', body),
+  listAdmins: () => request<AdminOption[]>('GET', '/api/register/admins'),
+  registerUser: (body: RegisterUserPayload) => request<UserInfo>('POST', '/api/register/users', body),
 
   listAppointments: (filter: AppointmentFilter) =>
     request<AppointmentResponse[]>('GET', `/api/appointments${query(filter)}`),

@@ -174,6 +174,64 @@ class SecurityIntegrationTest {
 	}
 
 	@Test
+	void users_withoutSession_returns401() throws Exception {
+		mockMvc.perform(get("/api/users"))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void users_nonAdminRole_returns403() throws Exception {
+		mockMvc.perform(get("/api/users").with(user("staff").roles("STAFF")))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void users_admin_returns200() throws Exception {
+		MockHttpSession session = login();
+
+		mockMvc.perform(get("/api/users").session(session))
+				.andExpect(status().isOk());
+	}
+
+	@Test
+	void createUser_admin_returns201WithUser() throws Exception {
+		MockHttpSession session = login();
+
+		mockMvc.perform(post("/api/users").with(csrf()).session(session).contentType(APPLICATION_JSON)
+				.content("""
+						{"displayName":"Ana Pérez","email":"ana.perez@salon.com","role":"USER"}
+						"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.username").value("anaperez"))
+				.andExpect(jsonPath("$.email").value("ana.perez@salon.com"))
+				.andExpect(jsonPath("$.role").value("USER"));
+	}
+
+	@Test
+	void createUser_duplicateEmail_returns409() throws Exception {
+		MockHttpSession session = login();
+
+		mockMvc.perform(post("/api/users").with(csrf()).session(session).contentType(APPLICATION_JSON)
+				.content("""
+						{"displayName":"Ana Pérez","email":"ana.perez@salon.com","role":"USER"}
+						"""))
+				.andExpect(status().isCreated());
+		mockMvc.perform(post("/api/users").with(csrf()).session(session).contentType(APPLICATION_JSON)
+				.content("""
+						{"displayName":"Otra Ana","email":"ana.perez@salon.com","role":"USER"}
+						"""))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code").value("EMAIL_TAKEN"));
+	}
+
+	@Test
+	void registerAdmins_withoutSession_returns200() throws Exception {
+		mockMvc.perform(get("/api/register/admins"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$").isArray());
+	}
+
+	@Test
 	void updateServicePrice_admin_returns200() throws Exception {
 		Long serviceId = serviceTypeRepository.findAll().getFirst().getId();
 		MockHttpSession session = login();

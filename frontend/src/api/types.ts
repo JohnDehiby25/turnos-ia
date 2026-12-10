@@ -97,3 +97,28 @@ export interface StatsSummary {
   tips: number
   topServices: ServiceCount[]
 }
+
+export interface UserInfo {
+  id: number
+  username: string
+  displayName: string | null
+  email: string | null
+  role: string
+}
+
+export interface CreateUserPayload {
+  displayName: string
+  email: string
+  role: string
+}
+
+export interface RegisterUserPayload {
+  displayName: string
+  email: string
+  adminId: number
+}
+
+export interface AdminOption {
+  id: number
+  label: string
+}

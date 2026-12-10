@@ -2,10 +2,12 @@ package com.turnosia.controller;
 
 import java.util.Map;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -34,10 +36,13 @@ public class AuthController {
 
 	private final AuthService authService;
 	private final SecurityContextRepository securityContextRepository;
+	private final ObjectProvider<ClientRegistrationRepository> clientRegistrations;
 
-	public AuthController(AuthService authService, SecurityContextRepository securityContextRepository) {
+	public AuthController(AuthService authService, SecurityContextRepository securityContextRepository,
+			ObjectProvider<ClientRegistrationRepository> clientRegistrations) {
 		this.authService = authService;
 		this.securityContextRepository = securityContextRepository;
+		this.clientRegistrations = clientRegistrations;
 	}
 
 	@PostMapping("/login")
@@ -66,5 +71,11 @@ public class AuthController {
 	@GetMapping("/csrf")
 	public Map<String, String> csrf(CsrfToken token) {
 		return Map.of("token", token.getToken());
+	}
+
+	/** El front muestra el botón de Google solo si hay cliente OAuth configurado. */
+	@GetMapping("/google-enabled")
+	public Map<String, Boolean> googleEnabled() {
+		return Map.of("enabled", clientRegistrations.getIfAvailable() != null);
 	}
 }

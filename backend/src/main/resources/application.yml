@@ -36,5 +36,7 @@ app:
       lockout-minutes: ${LOGIN_LOCKOUT_MINUTES:15}
   admin:
     # Usuaria del sistema. ADMIN_PASSWORD vacío = no se toca la cuenta existente.
+    # ADMIN_EMAIL (opcional): correo de Google de la dueña para entrar con Google.
     username: ${ADMIN_USERNAME:admin}
     password: ${ADMIN_PASSWORD:}
+    email: ${ADMIN_EMAIL:}

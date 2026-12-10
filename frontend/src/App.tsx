@@ -8,14 +8,17 @@ import { NewAppointmentPage } from './pages/NewAppointmentPage'
 import { DisponibilidadPage } from './pages/DisponibilidadPage'
 import { HorarioPage } from './pages/HorarioPage'
 import { PreciosPage } from './pages/PreciosPage'
+import { RegistroPage } from './pages/RegistroPage'
 import { ResumenDetallePage } from './pages/ResumenDetallePage'
 import { ResumenPage } from './pages/ResumenPage'
 import { TodayPage } from './pages/TodayPage'
+import { UsuariosPage } from './pages/UsuariosPage'
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/registro" element={<RegistroPage />} />
       <Route element={<RequireSession />}>
         <Route path="/" element={<TodayPage />} />
         <Route path="/citas/nueva" element={<NewAppointmentPage />} />
@@ -25,6 +28,7 @@ export function AppRoutes() {
           <Route path="/precios" element={<PreciosPage />} />
           <Route path="/resumen" element={<ResumenPage />} />
           <Route path="/resumen/detalle" element={<ResumenDetallePage />} />
+          <Route path="/usuarios" element={<UsuariosPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

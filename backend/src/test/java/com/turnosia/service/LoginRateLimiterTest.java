@@ -107,7 +107,7 @@ class LoginRateLimiterTest {
 		return new AppProperties(
 				new AppProperties.Security(new AppProperties.Security.Cors(List.of()),
 						new AppProperties.Security.Login(maxAttempts, windowMinutes, lockoutMinutes)),
-				new AppProperties.Admin("admin", ""));
+				new AppProperties.Admin("admin", "", null));
 	}
 
 	private static final class MutableClock extends Clock {

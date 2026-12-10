@@ -16,6 +16,6 @@ public record AppProperties(Security security, Admin admin) {
 		}
 	}
 
-	public record Admin(String username, String password) {
+	public record Admin(String username, String password, String email) {
 	}
 }

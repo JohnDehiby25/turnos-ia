@@ -1,6 +1,7 @@
 package com.turnosia.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -34,17 +35,17 @@ class AdminUserServiceTest {
 		passwordEncoder = new BCryptPasswordEncoder();
 	}
 
-	private static AppProperties adminProperties(String username, String password) {
+	private static AppProperties adminProperties(String username, String password, String email) {
 		return new AppProperties(
 				new AppProperties.Security(new AppProperties.Security.Cors(List.of()),
 						new AppProperties.Security.Login(5, 15, 15)),
-				new AppProperties.Admin(username, password));
+				new AppProperties.Admin(username, password, email));
 	}
 
 	@Test
-	void syncFromEnvironment_blankPassword_doesNotTouchRepository() {
+	void syncFromEnvironment_blankPasswordAndEmail_doesNotTouchRepository() {
 		AdminUserService service = new AdminUserService(appUserRepository, passwordEncoder,
-				adminProperties("admin", "  "));
+				adminProperties("admin", "  ", "  "));
 
 		service.syncFromEnvironment();
 
@@ -56,7 +57,7 @@ class AdminUserServiceTest {
 	void syncFromEnvironment_userDoesNotExist_createsAdminWithHashedPassword() {
 		when(appUserRepository.findByUsername("admin")).thenReturn(Optional.empty());
 		AdminUserService service = new AdminUserService(appUserRepository, passwordEncoder,
-				adminProperties("admin", "secreta123"));
+				adminProperties("admin", "secreta123", null));
 
 		service.syncFromEnvironment();
 
@@ -74,12 +75,38 @@ class AdminUserServiceTest {
 		AppUser existing = new AppUser("admin", "hash-anterior", "ADMIN");
 		when(appUserRepository.findByUsername("admin")).thenReturn(Optional.of(existing));
 		AdminUserService service = new AdminUserService(appUserRepository, passwordEncoder,
-				adminProperties("admin", "nueva-clave"));
+				adminProperties("admin", "nueva-clave", null));
 
 		service.syncFromEnvironment();
 
 		assertThat(existing.getPasswordHash()).isNotEqualTo("hash-anterior");
 		assertThat(passwordEncoder.matches("nueva-clave", existing.getPasswordHash())).isTrue();
 		verify(appUserRepository, never()).save(any(AppUser.class));
+	}
+
+	@Test
+	void syncFromEnvironment_emailPresent_guardaElCorreoNormalizado() {
+		AppUser existing = new AppUser("admin", "hash", "ADMIN");
+		when(appUserRepository.findByUsername("admin")).thenReturn(Optional.of(existing));
+		AdminUserService service = new AdminUserService(appUserRepository, passwordEncoder,
+				adminProperties("admin", "clave123", "  Dueña@Salon.Com "));
+
+		service.syncFromEnvironment();
+
+		assertThat(existing.getEmail()).isEqualTo("dueña@salon.com");
+	}
+
+	@Test
+	void syncFromEnvironment_emailEnUsoPorOtro_lanzaEmailTaken() {
+		AppUser existing = new AppUser("admin", "hash", "ADMIN");
+		AppUser another = new AppUser("otra", "hash", "USER");
+		when(appUserRepository.findByUsername("admin")).thenReturn(Optional.of(existing));
+		when(appUserRepository.findByEmail("otra@salon.com")).thenReturn(Optional.of(another));
+		AdminUserService service = new AdminUserService(appUserRepository, passwordEncoder,
+				adminProperties("admin", "clave123", "otra@salon.com"));
+
+		assertThatThrownBy(service::syncFromEnvironment)
+			.isInstanceOf(BusinessRuleException.class)
+			.hasMessageContaining("ya está en uso");
 	}
 }
