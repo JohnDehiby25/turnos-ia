@@ -1,38 +1,33 @@
 # Turnos IA
 
-Asistente de turnos con IA para un salón de belleza pequeño.
+AI-powered appointment assistant for a small beauty salon.
 
-Gestiona las citas del salón y las atiende por **WhatsApp** o **chat web** mediante un
-bot de IA, con un **panel web (PWA)** para que la dueña vea y gestione el día de forma
-simple: letra grande, pocos botones, máximo 3 acciones por pantalla.
+It manages the salon's appointments and handles them through **WhatsApp** or **web chat** using an AI bot, with a **web dashboard (PWA)** where the owner can view and manage her day in a simple way: large text, few buttons, and no more than 3 actions per screen.
 
-## Qué hace
-- **Turnos**: ver el día, crear, cancelar, reprogramar y marcar atendida / no asistió,
-  sin dobles reservas (validación de solapamiento en transacción).
-- **Horario**: semanal configurable + excepciones por día (por defecto, domingos cerrados).
-- **Servicios y precios**: catálogo editable; cada cita guarda su precio cobrado
-  (`price_charged`), así cambiar un precio no altera citas anteriores.
-- **Resumen**: citas por estado y dinero ganado / proyectado / no percibido, por día, semana y mes.
-- **Bot de IA**: responde en lenguaje natural usando *tool calling*; nunca inventa horarios
-  ni calcula dinero (siempre consulta el backend). Búsqueda semántica con `pgvector`.
+## Features
+- **Appointments**: view the day, create, cancel, reschedule and mark as completed or no-show, with no double bookings (overlap validation within a transaction).
+- **Schedule**: configurable weekly hours plus per-day exceptions (closed on Sundays by default).
+- **Services and prices**: editable catalog. Each appointment stores the price charged (`price_charged`), so changing a price doesn't affect past appointments.
+- **Summary**: appointments by status and money earned, projected and lost, by day, week and month.
+- **AI bot**: replies in natural language using *tool calling*. It never makes up time slots or calculates money (it always queries the backend). Semantic search with `pgvector`.
 
-## Stack
+## Tech Stack
 - **Backend**: Java 21, Spring Boot 4, Maven, Spring Web / Data JPA / Security / AI, Flyway.
-- **Base de datos**: PostgreSQL 16 + `pgvector` (SQL y vectores en una sola BD).
+- **Database**: PostgreSQL 16 + `pgvector` (SQL and vectors in a single database).
 - **Frontend**: React + TypeScript + Vite + Tailwind CSS (mobile-first, PWA).
-- **Infra**: Docker + docker-compose, CI en GitHub Actions, deploy en Railway.
+- **Infrastructure**: Docker + docker-compose, CI with GitHub Actions, deployment on Railway.
 
-## Estado
-En desarrollo por etapas. Ver `docs/ROADMAP.md` (plan) y `docs/PROGRESO.md` (avance).
+## Status
+In development, built in stages. See `docs/ROADMAP.md` (plan) and `docs/PROGRESO.md` (progress).
 
-## Estructura
+## Structure
 ```
 backend/    frontend/    diseño/    docs/    .opencode/
 ```
 
-## Documentación
-- `AGENTS.md` — protocolo de trabajo por etapas y reglas del proyecto.
-- `docs/` — requisitos, arquitectura, roadmap, seguridad, testing y más.
+## Documentation
+- `AGENTS.md`: staged workflow protocol and project rules.
+- `docs/`: requirements, architecture, roadmap, security, testing and more.
 
-## Licencia
-MIT. Ver `LICENSE`.
+## License
+MIT. See `LICENSE`.
