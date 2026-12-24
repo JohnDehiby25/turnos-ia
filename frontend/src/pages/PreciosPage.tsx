@@ -61,7 +61,7 @@ function Row({
   }
 
   return (
-    <li className="flex flex-col gap-3 border-b border-zinc-200 px-5 py-4 last:border-b-0 sm:px-6">
+    <li className="flex flex-col gap-3 border-b border-zinc-200 px-5 py-5 last:border-b-0 sm:px-6">
       <div className="flex items-center gap-4">
         {visual.image ? (
           <img src={visual.image} alt="" className="size-14 shrink-0 rounded-xl bg-mist object-cover ring-1 ring-zinc-200" />
@@ -98,7 +98,7 @@ function Row({
       </div>
 
       {editing && (
-        <form onSubmit={save} noValidate className="flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50/60 p-4">
+        <form onSubmit={save} noValidate className="flex flex-col gap-4 rounded-xl border border-blue-200 bg-blue-50/60 p-5">
           <div className="flex flex-col gap-2">
             <label htmlFor={`precio-${service.id}`} className="text-base font-semibold text-ink">
               Precio en pesos
@@ -248,10 +248,10 @@ export function PreciosPage() {
           <form
             onSubmit={handleCreate}
             noValidate
-            className="mt-6 flex flex-col gap-4 rounded-2xl border border-blue-200 bg-blue-50/60 p-5"
+            className="mt-8 flex flex-col gap-5 rounded-2xl border border-blue-200 bg-blue-50/60 p-6"
           >
             <h2 className="text-xl font-semibold text-ink">Nuevo servicio</h2>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-3">
               <div className="flex flex-col gap-2">
                 <label htmlFor="service-name" className={labelClass}>
                   Nombre

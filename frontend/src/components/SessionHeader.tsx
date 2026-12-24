@@ -28,12 +28,12 @@ export function SessionHeader({ username, role }: { username: string; role: stri
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-zinc-200/80 bg-white/80 backdrop-blur-md lg:flex">
-        <div className="flex items-center gap-3 px-5 pb-4 pt-6">
+        <div className="flex items-center gap-3 px-5 pb-3 pt-5">
           <span
             aria-hidden="true"
-            className="grid size-11 shrink-0 place-items-center rounded-xl bg-linear-to-br from-cobalt to-cobalt-deep text-white shadow-sm"
+            className="grid size-10 shrink-0 place-items-center rounded-xl bg-linear-to-br from-cobalt to-cobalt-deep text-white shadow-sm"
           >
-            <Scissors size={22} strokeWidth={2.25} />
+            <Scissors size={20} strokeWidth={2.25} />
           </span>
           <div className="min-w-0">
             <p className="truncate text-lg font-semibold tracking-tight text-ink">Turnos IA</p>
@@ -41,7 +41,7 @@ export function SessionHeader({ username, role }: { username: string; role: stri
           </div>
         </div>
 
-        <nav aria-label="Secciones del panel" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-2">
+        <nav aria-label="Secciones del panel" className="flex flex-1 flex-col gap-0.5 px-3 py-1.5">
           {items.map((item) => (
             <Link
               key={item.to}
@@ -54,7 +54,7 @@ export function SessionHeader({ username, role }: { username: string; role: stri
           ))}
         </nav>
 
-        <div className="border-t border-zinc-200/80 p-3">
+        <div className="border-t border-zinc-200/80 p-2.5">
           <button
             type="button"
             onClick={() => void logout()}
